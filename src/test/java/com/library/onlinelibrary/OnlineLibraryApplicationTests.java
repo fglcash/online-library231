@@ -1,4 +1,4 @@
-package com.library.online_library;
+package com.library.onlinelibrary;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

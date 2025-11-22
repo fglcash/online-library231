@@ -1,4 +1,4 @@
-package com.library.online_library;
+package com.library.onlinelibrary;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
