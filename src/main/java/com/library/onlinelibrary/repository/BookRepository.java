@@ -7,6 +7,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Repository
 public interface BookRepository extends JpaRepository<Book, Long> {
@@ -52,4 +54,33 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
     // Количество книг по доступности
     long countByAvailable(boolean available);
+
+    // Добавим методы:
+    Page<Book> findByTitleContainingIgnoreCase(String title, Pageable pageable);
+    Page<Book> findByAuthorNameContainingIgnoreCase(String authorName, Pageable pageable);
+    Page<Book> findByGenreNameContainingIgnoreCase(String genreName, Pageable pageable);
+    Page<Book> findByAuthorId(Long authorId, Pageable pageable);
+    Page<Book> findByGenreId(Long genreId, Pageable pageable);
+    Page<Book> findByAvailableTrue(Pageable pageable);
+
+    @Query("SELECT b FROM Book b WHERE " +
+            "LOWER(b.title) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+            "LOWER(b.author.name) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+            "LOWER(b.genre.name) LIKE LOWER(CONCAT('%', :query, '%'))")
+    Page<Book> searchBooks(@Param("query") String query, Pageable pageable);
+
+    @Query("SELECT b FROM Book b WHERE b.author.id = :authorId OR b.genre.id = :genreId AND b.id != :excludeId")
+    List<Book> findByAuthorIdOrGenreId(@Param("authorId") Long authorId,
+                                       @Param("genreId") Long genreId,
+                                       @Param("excludeId") Long excludeId);
+
+    @Query("SELECT b FROM Book b WHERE LOWER(b.title) LIKE LOWER(CONCAT('%', :title, '%')) OR " +
+            "LOWER(b.author.name) LIKE LOWER(CONCAT('%', :authorName, '%')) OR " +
+            "LOWER(b.genre.name) LIKE LOWER(CONCAT('%', :genreName, '%'))")
+    Page<Book> findByTitleContainingIgnoreCaseOrAuthorNameContainingIgnoreCaseOrGenreNameContainingIgnoreCase(
+            @Param("title") String title,
+            @Param("authorName") String authorName,
+            @Param("genreName") String genreName,
+            Pageable pageable);
+
 }

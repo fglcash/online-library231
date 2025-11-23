@@ -34,6 +34,8 @@ public class User implements UserDetails {
 
     private String lastName;
 
+    private String phone;
+
     private String role = "ROLE_USER";
 
     private boolean enabled = true;

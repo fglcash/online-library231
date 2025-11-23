@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout(~{::content}, 'Онлайн Библиотека')}">
+<body>
+<content>
+    <!-- Hero Section -->
+    <div class="jumbotron bg-primary text-white py-5 rounded mb-4">
+        <div class="container">
+            <h1 class="display-4">Добро пожаловать в онлайн библиотеку!</h1>
+            <p class="lead">Откройте для себя мир книг и знаний. У нас в коллекции более
+                <span th:text="${totalBooks}"></span> книг, из которых
+                <span th:text="${availableBooksCount}"></span> доступны для чтения.</p>
+
+            <!-- Поиск -->
+            <form th:action="@{/books/search}" method="get" class="mt-4">
+                <div class="input-group input-group-lg">
+                    <input type="text" name="q" class="form-control"
+                           placeholder="Найти книгу, автора или жанр...">
+                    <button class="btn btn-light" type="submit">
+                        <i class="fas fa-search"></i> Найти
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Новые поступления -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="mb-4">
+                    <i class="fas fa-star text-warning"></i> Новые поступления
+                </h2>
+                <div th:if="${newBooks.empty}" class="alert alert-info">
+                    Пока нет новых книг
+                </div>
+                <div class="row" th:unless="${newBooks.empty}">
+                    <div th:each="book : ${newBooks}" class="col-md-4 col-lg-3 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <img th:src="@{${book.coverImagePath}}"
+                                 th:alt="${book.title}"
+                                 class="card-img-top book-cover">
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title" th:text="${book.title}"></h6>
+                                <p class="card-text text-muted small" th:text="${book.author.name}"></p>
+                                <div class="mt-auto">
+                                    <a th:href="@{/books/{id}(id=${book.id})}"
+                                       class="btn btn-primary btn-sm w-100">
+                                        Подробнее
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Популярные жанры -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="mb-4">
+                    <i class="fas fa-tags text-success"></i> Популярные жанры
+                </h2>
+                <div class="row">
+                    <div th:each="genre : ${popularGenres}" class="col-md-3 col-sm-6 mb-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title" th:text="${genre.name}"></h5>
+                                <p class="card-text text-muted small"
+                                   th:text="${#numbers.formatInteger(genre.books.size(), 0, 'DEFAULT')} + ' книг'">
+                                </p>
+                                <a th:href="@{/books/genre/{id}(id=${genre.id})}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    Смотреть книги
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Быстрые ссылки -->
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card text-center bg-light">
+                    <div class="card-body">
+                        <i class="fas fa-book fa-3x text-primary mb-3"></i>
+                        <h5>Все книги</h5>
+                        <p>Просмотрите всю нашу коллекцию</p>
+                        <a th:href="@{/books}" class="btn btn-primary">Смотреть все</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-center bg-light">
+                    <div class="card-body">
+                        <i class="fas fa-users fa-3x text-success mb-3"></i>
+                        <h5>Авторы</h5>
+                        <p>Ознакомьтесь с нашими авторами</p>
+                        <a th:href="@{/authors}" class="btn btn-success">Все авторы</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-center bg-light">
+                    <div class="card-body">
+                        <i class="fas fa-tags fa-3x text-info mb-3"></i>
+                        <h5>Жанры</h5>
+                        <p>Найдите книги по жанрам</p>
+                        <a th:href="@{/genres}" class="btn btn-info">Все жанры</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</content>
+</body>
+</html>

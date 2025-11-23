@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout(~{::content}, 'Профиль - Онлайн Библиотека')}">
+<body>
+<content>
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-circle me-2"></i>Мой профиль
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Сообщения -->
+                    <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${success}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <form th:action="@{/profile}" th:object="${user}" method="post">
+                        <!-- Информация о пользователе -->
+                        <div class="row mb-4">
+                            <div class="col-md-8">
+                                <h5>Основная информация</h5>
+                                <p class="text-muted">Обновите вашу личную информацию</p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <span class="badge bg-secondary" th:text="${user.role}"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Имя пользователя</label>
+                                <input type="text" class="form-control"
+                                       th:value="${user.username}" readonly>
+                                <div class="form-text">Имя пользователя нельзя изменить</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Роль</label>
+                                <input type="text" class="form-control"
+                                       th:value="${user.role}" readonly>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="firstName" class="form-label">Имя *</label>
+                                <input type="text" class="form-control" id="firstName"
+                                       th:field="*{firstName}" required>
+                                <div th:if="${#fields.hasErrors('firstName')}" class="text-danger">
+                                    <small th:errors="*{firstName}"></small>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="lastName" class="form-label">Фамилия *</label>
+                                <input type="text" class="form-control" id="lastName"
+                                       th:field="*{lastName}" required>
+                                <div th:if="${#fields.hasErrors('lastName')}" class="text-danger">
+                                    <small th:errors="*{lastName}"></small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email"
+                                   th:field="*{email}" required>
+                            <div th:if="${#fields.hasErrors('email')}" class="text-danger">
+                                <small th:errors="*{email}"></small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Телефон</label>
+                            <input type="tel" class="form-control" id="phone"
+                                   th:field="*{phone}">
+                        </div>
+
+                        <!-- Статистика -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">Дата регистрации</h6>
+                                        <p class="card-text" th:text="${#temporals.format(user.createdAt, 'dd.MM.yyyy HH:mm')}"></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">Последний вход</h6>
+                                        <p class="card-text" th:if="${user.lastLogin}"
+                                           th:text="${#temporals.format(user.lastLogin, 'dd.MM.yyyy HH:mm')}">
+                                        </p>
+                                        <p class="card-text" th:unless="${user.lastLogin}">Еще не входил</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Сохранить изменения
+                            </button>
+                            <a th:href="@{/}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Назад
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</content>
+</body>
+</html>
