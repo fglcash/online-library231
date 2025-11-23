@@ -53,8 +53,8 @@ public class HomeController {
         Page<Book> booksPage;
 
         if (query != null && !query.trim().isEmpty()) {
-            booksPage = bookRepository.findByTitleContainingIgnoreCaseOrAuthorNameContainingIgnoreCaseOrGenreNameContainingIgnoreCase(
-                    query, query, query, pageable);
+            // Используем существующий метод searchBooks вместо удаленного
+            booksPage = bookRepository.searchBooks(query, pageable);
             model.addAttribute("query", query);
         } else {
             booksPage = bookRepository.findAll(pageable);
