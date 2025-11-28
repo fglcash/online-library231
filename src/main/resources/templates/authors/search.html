@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout(~{::content}, 'Поиск авторов')}">
+<body>
+<content>
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1>
+                    <i class="fas fa-search"></i> Поиск авторов
+                </h1>
+                <p class="text-muted" th:if="${authorsPage.totalElements > 0}">
+                    Найдено авторов: <span th:text="${authorsPage.totalElements}"></span>
+                    <span th:if="${query}"> по запросу "<strong th:text="${query}"></strong>"</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Форма поиска -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form th:action="@{/authors/search}" method="get" class="row">
+                    <div class="col-md-8">
+                        <input type="text" name="q" class="form-control"
+                               th:value="${query}" placeholder="Введите имя автора для поиска..." required>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-search"></i> Искать
+                        </button>
+                        <a th:href="@{/authors}" class="btn btn-outline-secondary">
+                            Все авторы
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Результаты поиска -->
+        <div th:if="${authorsPage.empty}" class="alert alert-info">
+            <div class="text-center">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5>Авторы не найдены</h5>
+                <p class="text-muted" th:if="${query}">
+                    По запросу "<strong th:text="${query}"></strong>" ничего не найдено.
+                </p>
+                <p class="text-muted" th:unless="${query}">
+                    Попробуйте изменить поисковый запрос.
+                </p>
+                <a th:href="@{/authors}" class="btn btn-primary mt-2">
+                    <i class="fas fa-users"></i> Посмотреть всех авторов
+                </a>
+            </div>
+        </div>
+
+        <div th:unless="${authorsPage.empty}" class="row">
+            <div th:each="author : ${authorsPage.content}" class="col-xl-4 col-lg-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start mb-3">
+                            <div class="flex-shrink-0">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
+                                     style="width: 60px; height: 60px; font-size: 1.5rem;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h5 class="card-title mb-1">
+                                    <a th:href="@{/authors/{id}(id=${author.id})}"
+                                       class="text-decoration-none" th:text="${author.name}"></a>
+                                </h5>
+                                <p class="card-text text-muted small mb-1" th:if="${author.country}">
+                                    <i class="fas fa-globe"></i> <span th:text="${author.country}"></span>
+                                </p>
+                                <p class="card-text text-muted small">
+                                    <i class="fas fa-book"></i> Книг: <span th:text="${author.books.size()}"></span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <p class="card-text small"
+                           th:if="${author.biography}"
+                           th:text="${author.biography.length() > 100 ? author.biography.substring(0, 100) + '...' : author.biography}">
+                        </p>
+
+                        <div class="mt-3">
+                            <a th:href="@{/authors/{id}(id=${author.id})}"
+                               class="btn btn-outline-primary btn-sm me-2">
+                                <i class="fas fa-eye"></i> Подробнее
+                            </a>
+                            <a th:href="@{/books/author/{id}(id=${author.id})}"
+                               class="btn btn-outline-success btn-sm">
+                                <i class="fas fa-book-open"></i> Книги
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Пагинация -->
+        <div th:if="${authorsPage.totalPages > 1}" class="row mt-4">
+            <div class="col-12">
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" th:class="${currentPage == 0} ? 'disabled' : ''">
+                            <a class="page-link"
+                               th:href="@{/authors/search?q={query}&page={page}&size={size}(query=${query}, page=${currentPage - 1}, size=${authorsPage.size})}">
+                                Назад
+                            </a>
+                        </li>
+
+                        <li th:each="page : ${#numbers.sequence(0, authorsPage.totalPages - 1)}"
+                            class="page-item" th:class="${page == currentPage} ? 'active' : ''">
+                            <a class="page-link"
+                               th:href="@{/authors/search?q={query}&page={page}&size={size}(query=${query}, page=${page}, size=${authorsPage.size})}"
+                               th:text="${page + 1}"></a>
+                        </li>
+
+                        <li class="page-item" th:class="${currentPage == authorsPage.totalPages - 1} ? 'disabled' : ''">
+                            <a class="page-link"
+                               th:href="@{/authors/search?q={query}&page={page}&size={size}(query=${query}, page=${currentPage + 1}, size=${authorsPage.size})}">
+                                Вперед
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</content>
+</body>
+</html>

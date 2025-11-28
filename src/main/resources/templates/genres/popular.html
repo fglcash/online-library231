@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout(~{::content}, 'Популярные жанры')}">
+<body>
+<content>
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1>
+                    <i class="fas fa-fire text-warning"></i> Популярные жанры
+                </h1>
+                <p class="text-muted">
+                    Самые популярные жанры по количеству книг в нашей библиотеке
+                </p>
+            </div>
+        </div>
+
+        <!-- Быстрые ссылки -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex gap-2">
+                    <a th:href="@{/genres}" class="btn btn-outline-primary">
+                        <i class="fas fa-tags"></i> Все жанры
+                    </a>
+                    <a th:href="@{/books}" class="btn btn-outline-success">
+                        <i class="fas fa-book"></i> Все книги
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Список популярных жанров -->
+        <div th:if="${genres.empty}" class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Популярные жанры не найдены
+        </div>
+
+        <div th:unless="${genres.empty}" class="row">
+            <div th:each="genre, stat : ${genres}" class="col-xl-3 col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <!-- Рейтинг -->
+                        <div class="d-flex align-items-center justify-content-center mb-3">
+                                <span class="badge bg-warning me-2"
+                                      style="font-size: 1.1rem;" th:text="${stat.index + 1}"></span>
+                            <h5 class="card-title mb-0" th:text="${genre.name}"></h5>
+                        </div>
+
+                        <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                             style="width: 80px; height: 80px; font-size: 2rem;">
+                            <i class="fas fa-tag"></i>
+                        </div>
+
+                        <p class="card-text text-muted small mb-3"
+                           th:if="${genre.description}"
+                           th:text="${genre.description.length() > 80 ? genre.description.substring(0, 80) + '...' : genre.description}">
+                        </p>
+
+                        <div class="mb-3">
+                            <span class="badge bg-primary fs-6" th:text="${genre.books.size()} + ' книг'"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/books/genre/{id}(id=${genre.id})}"
+                               class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-book-open"></i> Смотреть книги
+                            </a>
+                            <a th:href="@{/genres/{id}(id=${genre.id})}"
+                               class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-info-circle"></i> Подробнее
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</content>
+</body>
+</html>
