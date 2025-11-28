@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      th:replace="~{base :: layout(~{::content})}">
+<body>
+<content>
+    <div class="container">
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-8 col-lg-6">
+                <div class="card border-0 shadow-lg">
+                    <!-- Header -->
+                    <div class="card-header bg-danger text-white text-center py-4">
+                        <i class="bi bi-shield-exclamation display-4 mb-3"></i>
+                        <h1 class="h3 mb-0">Доступ запрещен</h1>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="card-body p-5 text-center">
+                        <!-- Main Icon -->
+                        <div class="mb-4">
+                            <i class="bi bi-lock-fill text-danger" style="font-size: 4rem;"></i>
+                        </div>
+
+                        <!-- Message -->
+                        <h2 class="h4 text-danger mb-3">У вас недостаточно прав</h2>
+                        <p class="text-muted mb-4">
+                            Извините, но у вас нет необходимых разрешений для доступа к этой странице.
+                            Если вы считаете, что это ошибка, обратитесь к администратору системы.
+                        </p>
+
+                        <!-- User Info (if authenticated) -->
+                        <div sec:authorize="isAuthenticated()" class="alert alert-info mb-4">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-person-circle me-2"></i>
+                                <div>
+                                    <strong>Текущий пользователь:</strong>
+                                    <span sec:authentication="name" class="ms-1"></span>
+                                    <br>
+                                    <small class="text-muted">
+                                        Роли: <span sec:authentication="principal.authorities"></span>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Required Roles Info -->
+                        <div class="alert alert-warning mb-4">
+                            <h6 class="alert-heading mb-2">
+                                <i class="bi bi-info-circle me-1"></i>Требуемые права доступа:
+                            </h6>
+                            <p class="mb-0 small">
+                                Для доступа к запрашиваемой странице необходима роль <strong>ADMIN</strong>.
+                                Текущие настройки безопасности ограничивают доступ к административным функциям.
+                            </p>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-3 d-md-flex justify-content-center">
+                            <!-- Home Button -->
+                            <a th:href="@{/}" class="btn btn-primary btn-lg">
+                                <i class="bi bi-house-fill me-2"></i>На главную
+                            </a>
+
+                            <!-- Books Catalog -->
+                            <a th:href="@{/books}" class="btn btn-outline-primary btn-lg">
+                                <i class="bi bi-book me-2"></i>Каталог книг
+                            </a>
+
+                            <!-- Different User Login -->
+                            <a th:href="@{/logout}" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-box-arrow-right me-2"></i>Сменить пользователя
+                            </a>
+                        </div>
+
+                        <!-- Admin Contact Info -->
+                        <div class="mt-5 pt-4 border-top">
+                            <h6 class="text-muted mb-3">Нужен доступ к админке?</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <div class="d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-envelope text-primary me-2"></i>
+                                        <span>admin@library.com</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <div class="d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-person-gear text-primary me-2"></i>
+                                        <span>Системный администратор</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="card-footer bg-light text-center py-3">
+                        <small class="text-muted">
+                            <i class="bi bi-clock-history me-1"></i>
+                            Время ошибки: <span th:text="${#dates.format(#dates.createNow(), 'dd.MM.yyyy HH:mm:ss')}"></span>
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Additional Help Section -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100 border-0">
+                            <div class="card-body text-center">
+                                <i class="bi bi-question-circle text-info mb-3" style="font-size: 2rem;"></i>
+                                <h6>Частые вопросы</h6>
+                                <p class="small text-muted">
+                                    Почему я вижу эту страницу? Как получить доступ?
+                                </p>
+                                <a href="#" class="btn btn-outline-info btn-sm">Узнать больше</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 border-0">
+                            <div class="card-body text-center">
+                                <i class="bi bi-telephone text-success mb-3" style="font-size: 2rem;"></i>
+                                <h6>Техническая поддержка</h6>
+                                <p class="small text-muted">
+                                    Свяжитесь с нашей службой поддержки для решения проблемы
+                                </p>
+                                <a href="#" class="btn btn-outline-success btn-sm">Связаться</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden debug information (for developers) -->
+    <div sec:authorize="hasRole('ADMIN')" class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card border-warning">
+                    <div class="card-header bg-warning text-dark">
+                        <i class="bi bi-bug me-2"></i>Информация для администратора
+                    </div>
+                    <div class="card-body">
+                        <h6>Детали ошибки доступа:</h6>
+                        <ul class="list-unstyled small">
+                            <li><strong>URL:</strong> <span th:text="${#httpServletRequest.requestURL}"></span></li>
+                            <li><strong>Метод:</strong> <span th:text="${#httpServletRequest.method}"></span></li>
+                            <li><strong>Пользователь:</strong> <span sec:authentication="name"></span></li>
+                            <li><strong>Роли:</strong> <span sec:authentication="principal.authorities"></span></li>
+                            <li><strong>Сессия:</strong> <span th:text="${#httpServletRequest.session.id}"></span></li>
+                        </ul>
+                        <div class="mt-2">
+                            <a th:href="@{/admin}" class="btn btn-warning btn-sm">
+                                <i class="bi bi-speedometer2 me-1"></i>Перейти в админку
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</content>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout(~{::content})}">
+<head>
+    <title>Результаты поиска - Онлайн Библиотека</title>
+</head>
+<body>
+<content>
+    <!-- Page Header -->
+    <div class="page-header mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="page-title">Результаты поиска</h1>
+                <p class="text-muted page-subtitle" th:if="${resultsCount}">
+                    Найдено <span th:text="${resultsCount}"></span> книг по запросу
+                    "<strong th:text="${searchQuery}"></strong>"
+                </p>
+            </div>
+            <a th:href="@{/books}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> Вернуться к каталогу
+            </a>
+        </div>
+    </div>
+
+    <!-- Search Info -->
+    <div class="alert alert-info mb-4">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-search me-2"></i>
+            <div>
+                <strong>Поисковый запрос:</strong> "<span th:text="${searchQuery}"></span>"
+                <span th:if="${resultsCount == 0}" class="ms-2">
+                        - ничего не найдено. Попробуйте изменить запрос.
+                    </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Tips -->
+    <div th:if="${resultsCount == 0}" class="row mb-5">
+        <div class="col-md-8 mx-auto">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <i class="bi bi-lightbulb"></i> Советы по поиску
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Проверьте правильность написания запроса</li>
+                        <li>Попробуйте использовать другие ключевые слова</li>
+                        <li>Ищите только по названию книги или имени автора</li>
+                        <li>Используйте более общие термины для расширения поиска</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Books Grid -->
+    <div class="row" th:if="${not books.empty}">
+        <div th:each="book : ${books}" class="col-xl-3 col-lg-4 col-md-6 mb-4">
+            <div class="card book-card h-100 shadow-sm">
+                <div class="book-cover-container">
+                    <img th:src="@{${book.coverImagePath}}"
+                         th:alt="${book.title}"
+                         class="book-cover-img">
+                    <div class="book-actions">
+                        <a th:href="@{/books/{id}(id=${book.id})}"
+                           class="btn btn-primary btn-sm">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title book-title" th:text="${book.title}"></h5>
+                    <p class="card-text text-muted author-name" th:text="${book.author.name}"></p>
+                    <p class="card-text book-description" th:text="${book.shortDescription}"></p>
+                    <div class="book-meta">
+                        <span class="badge genre-badge" th:text="${book.genre.name}"></span>
+                        <span th:if="${book.publicationYear}"
+                              class="text-muted year"
+                              th:text="${book.publicationYear}"></span>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a th:href="@{/books/{id}(id=${book.id})}"
+                           class="btn btn-primary btn-sm">Подробнее</a>
+                        <span th:if="${book.available}" class="badge bg-success">Доступна</span>
+                        <span th:unless="${book.available}" class="badge bg-secondary">Выдана</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alternative Search Suggestions -->
+    <div th:if="${resultsCount == 0}" class="row mt-5">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="bi bi-book text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5>Популярные книги</h5>
+                    <p class="text-muted">Посмотрите наши самые популярные издания</p>
+                    <a th:href="@{/books}" class="btn btn-primary">Смотреть все</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="bi bi-person text-success mb-3" style="font-size: 3rem;"></i>
+                    <h5>Популярные авторы</h5>
+                    <p class="text-muted">Откройте для себя известных писателей</p>
+                    <a th:href="@{/authors}" class="btn btn-success">Найти авторов</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Search Form -->
+    <div class="row mt-5" th:if="${resultsCount == 0}">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="mb-4">Попробуйте другой поисковый запрос</h5>
+                    <form th:action="@{/books/search}" method="get" class="d-flex">
+                        <input type="text" name="query" class="form-control me-2"
+                               th:value="${searchQuery}"
+                               placeholder="Введите новый запрос...">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i> Искать
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</content>
+</body>
+</html>

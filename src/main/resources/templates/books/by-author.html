@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout(~{::content})}">
+<head>
+    <title th:text="${author.name + ' - Книги - Онлайн Библиотека'}">Книги автора</title>
+</head>
+<body>
+<content>
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/authors}">Авторы</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/authors/{id}(id=${author.id})}" th:text="${author.name}"></a></li>
+            <li class="breadcrumb-item active">Книги</li>
+        </ol>
+    </nav>
+
+    <!-- Author Header -->
+    <div class="author-header mb-5">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 fw-bold mb-3" th:text="${author.name}"></h1>
+                <p class="lead text-muted mb-3" th:if="${author.biography}"
+                   th:text="${author.biography}"></p>
+
+                <div class="author-meta">
+                    <div class="row text-muted">
+                        <div class="col-auto">
+                            <i class="bi bi-book"></i>
+                            <strong th:text="${books.size()}"></strong> книг
+                        </div>
+                        <div th:if="${author.country}" class="col-auto">
+                            <i class="bi bi-geo-alt"></i>
+                            <span th:text="${author.country}"></span>
+                        </div>
+                        <div th:if="${author.birthDate}" class="col-auto">
+                            <i class="bi bi-calendar"></i>
+                            <span th:text="${#dates.format(author.birthDate, 'dd.MM.yyyy')}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="author-avatar">
+                    <i class="bi bi-person-circle text-primary" style="font-size: 8rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Books Section -->
+    <div class="books-section">
+        <div class="section-header mb-4">
+            <h2 class="section-title">Книги автора</h2>
+            <p class="text-muted" th:if="${not books.empty}">
+                Все произведения <span th:text="${author.name}"></span> в нашей библиотеке
+            </p>
+        </div>
+
+        <!-- Books Grid -->
+        <div class="row" th:if="${not books.empty}">
+            <div th:each="book : ${books}" class="col-xl-3 col-lg-4 col-md-6 mb-4">
+                <div class="card book-card h-100 shadow-sm">
+                    <div class="book-cover-container">
+                        <img th:src="@{${book.coverImagePath}}"
+                             th:alt="${book.title}"
+                             class="book-cover-img">
+                        <div class="book-actions">
+                            <a th:href="@{/books/{id}(id=${book.id})}"
+                               class="btn btn-primary btn-sm">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title book-title" th:text="${book.title}"></h5>
+                        <p class="card-text book-description" th:text="${book.shortDescription}"></p>
+                        <div class="book-meta">
+                            <span class="badge genre-badge" th:text="${book.genre.name}"></span>
+                            <span th:if="${book.publicationYear}"
+                                  class="text-muted year"
+                                  th:text="${book.publicationYear}"></span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a th:href="@{/books/{id}(id=${book.id})}"
+                               class="btn btn-primary btn-sm">Подробнее</a>
+                            <span th:if="${book.available}" class="badge bg-success">Доступна</span>
+                            <span th:unless="${book.available}" class="badge bg-secondary">Выдана</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- No Books Message -->
+        <div th:if="${books.empty}" class="text-center py-5">
+            <div class="empty-state">
+                <i class="bi bi-book fs-1 text-muted mb-3"></i>
+                <h3 class="text-muted">Книги не найдены</h3>
+                <p class="text-muted mb-4">У этого автора пока нет книг в нашей библиотеке</p>
+                <a th:href="@{/books}" class="btn btn-primary">К каталогу книг</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Author Statistics -->
+    <div th:if="${not books.empty}" class="row mt-5">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Статистика автора</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="stat-item">
+                                <h3 class="text-primary" th:text="${books.size()}"></h3>
+                                <p class="text-muted mb-0">Всего книг</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-item">
+                                <h3 class="text-success" th:text="${#lists.size(#lists.select(books, ${book.available}))}"></h3>
+                                <p class="text-muted mb-0">Доступно сейчас</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-item">
+                                <h3 class="text-info" th:text="${#lists.size(#lists.select(books, ${book.genre}))}"></h3>
+                                <p class="text-muted mb-0">Разных жанров</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-item">
+                                <h3 class="text-warning">
+                                        <span th:if="${#lists.size(books) > 0}">
+                                            <span th:text="${#dates.format(#lists.sort(books, ${book.publicationYear}).get(0).publicationYear, 'yyyy')}"></span>
+                                        </span>
+                                    <span th:unless="${#lists.size(books) > 0}">-</span>
+                                </h3>
+                                <p class="text-muted mb-0">Первая публикация</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</content>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="page-header(title)">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 th:text="${title}">Page Title</h1>
+        <div th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+            <!-- Admin actions can go here -->
+        </div>
+    </div>
+</div>
+</html>
