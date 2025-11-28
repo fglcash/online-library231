@@ -127,6 +127,7 @@ public class DataInitializer implements CommandLineRunner {
                     doyle,
                     detective
             );
+            sherlock.setCoverImage("/images/covers/Sherlock.jpg");
 
             Book warAndPeace = new Book(
                     "Война и мир",
@@ -136,6 +137,7 @@ public class DataInitializer implements CommandLineRunner {
                     tolstoy,
                     classic
             );
+            warAndPeace.setCoverImage("/images/covers/warAndPeace.jpg");
 
             Book harryPotter = new Book(
                     "Гарри Поттер и философский камень",
