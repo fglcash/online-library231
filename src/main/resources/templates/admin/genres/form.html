@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Популярные жанры - Онлайн Библиотека</title>
+  <th:block th:replace="~{base :: head}"></th:block>
+</head>
+<body>
+<div th:replace="~{base :: nav}"></div>
+
+<div class="container mt-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+          <li class="breadcrumb-item"><a th:href="@{/genres}">Жанры</a></li>
+          <li class="breadcrumb-item active">Популярные жанры</li>
+        </ol>
+      </nav>
+      <h1>Популярные жанры</h1>
+      <p class="text-muted">Самые читаемые жанры нашей библиотеки</p>
+    </div>
+  </div>
+
+  <!-- Popular Genres Grid -->
+  <div class="row">
+    <div th:each="genre : ${genres}" class="col-xl-4 col-lg-6 mb-4">
+      <div class="card genre-card h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-start">
+            <div class="flex-shrink-0">
+              <i class="fas fa-tag fa-3x text-primary me-3"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h5 class="card-title" th:text="${genre.name}"></h5>
+              <p class="card-text text-muted"
+                 th:text="${genre.description ?: 'Описание жанра скоро появится.'}"></p>
+              <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-star me-1"></i>
+                                        <span th:text="${genre.books.size()} + ' книг'"></span>
+                                    </span>
+                <a th:href="@{/genres/{id}(id=${genre.id})}" class="btn btn-sm btn-outline-primary">
+                  Смотреть книги
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${genres.empty}" class="col-12">
+      <div class="text-center py-5">
+        <i class="fas fa-tags fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">Популярные жанры не найдены</h4>
+        <p class="text-muted">Рейтинг жанров формируется на основе статистики чтения</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="text-center mt-4">
+    <a th:href="@{/genres}" class="btn btn-outline-primary">
+      <i class="fas fa-arrow-left me-2"></i>Все жанры
+    </a>
+  </div>
+</div>
+
+<div th:replace="~{base :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${isEdit} ? 'Редактирование автора' : 'Добавление автора'">Добавление автора - Админ панель</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{admin/fragments/header :: header}"></div>
+
+<div class="container-fluid mt-4">
+  <div class="row">
+    <div class="col-md-2">
+      <div th:replace="~{admin/fragments/sidebar :: sidebar}"></div>
+    </div>
+
+    <div class="col-md-10">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 th:text="${isEdit} ? 'Редактирование автора' : 'Добавление автора'"></h1>
+        <a href="/admin/authors" class="btn btn-secondary">
+          <i class="fas fa-arrow-left"></i> Назад к списку
+        </a>
+      </div>
+
+      <!-- Сообщения -->
+      <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- Форма автора -->
+      <div class="card">
+        <div class="card-body">
+          <form th:action="${isEdit} ? @{/admin/authors} : @{/admin/authors}"
+                th:object="${author}" method="post">
+            <div th:if="${isEdit}">
+              <input type="hidden" th:field="*{id}">
+            </div>
+
+            <div class="row">
+              <div class="col-md-8">
+                <div class="mb-3">
+                  <label for="name" class="form-label">Имя автора *</label>
+                  <input type="text" class="form-control" id="name"
+                         th:field="*{name}" required>
+                  <div class="form-text">Введите полное имя автора</div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="biography" class="form-label">Биография</label>
+                  <textarea class="form-control" id="biography"
+                            th:field="*{biography}" rows="8"></textarea>
+                  <div class="form-text">Подробная биография автора</div>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="mb-3">
+                  <label for="birthDate" class="form-label">Дата рождения</label>
+                  <input type="date" class="form-control" id="birthDate"
+                         th:field="*{birthDate}">
+                </div>
+
+                <div class="mb-3">
+                  <label for="country" class="form-label">Страна</label>
+                  <input type="text" class="form-control" id="country"
+                         th:field="*{country}">
+                </div>
+
+                <div class="card bg-light">
+                  <div class="card-body">
+                    <h6 class="card-title">Статистика</h6>
+                    <div th:if="${isEdit}">
+                      <p class="mb-1">
+                        <strong>Книг:</strong>
+                        <span th:text="${author.books.size()}" class="badge bg-info"></span>
+                      </p>
+                      <p class="mb-0">
+                        <strong>Создан:</strong>
+                        <span th:text="${#temporals.format(author.createdAt, 'dd.MM.yyyy')}"></span>
+                      </p>
+                    </div>
+                    <div th:unless="${isEdit}">
+                      <p class="text-muted mb-0">Статистика будет доступна после создания</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i>
+                <span th:text="${isEdit} ? 'Обновить автора' : 'Создать автора'"></span>
+              </button>
+              <a href="/admin/authors" class="btn btn-secondary">Отмена</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Список книг автора -->
+      <div th:if="${isEdit and !author.books.empty}" class="card mt-4">
+        <div class="card-header">
+          <h5 class="mb-0">Книги автора</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead>
+              <tr>
+                <th>Название</th>
+                <th>Год</th>
+                <th>Жанр</th>
+                <th>Статус</th>
+                <th>Действия</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="book : ${author.books}">
+                <td th:text="${book.title}"></td>
+                <td th:text="${book.publicationYear}"></td>
+                <td th:text="${book.genre.name}"></td>
+                <td>
+                  <span th:if="${book.available}" class="badge bg-success">Доступна</span>
+                  <span th:unless="${book.available}" class="badge bg-secondary">Недоступна</span>
+                </td>
+                <td>
+                  <a th:href="@{/admin/books/{id}/edit(id=${book.id})}"
+                     class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-edit"></i>
+                  </a>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

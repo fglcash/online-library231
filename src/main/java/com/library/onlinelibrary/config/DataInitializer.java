@@ -117,7 +117,7 @@ public class DataInitializer implements CommandLineRunner {
                     asimov,
                     fiction
             );
-            iRobot.setCoverImage("/images/covers/i_robot.jpg");
+            iRobot.setCoverImage("/images/covers/I_robot.jpg");
 
             Book sherlock = new Book(
                     "Приключения Шерлока Холмса",

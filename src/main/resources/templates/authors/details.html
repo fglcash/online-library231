@@ -1,4 +1,107 @@
 <!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${author.name} + ' - Онлайн Библиотека'">Автор - Онлайн Библиотека</title>
+  <th:block th:replace="~{base :: head}"></th:block>
+</head>
+<body>
+<div th:replace="~{base :: nav}"></div>
+
+<div class="container mt-4">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+      <li class="breadcrumb-item"><a th:href="@{/authors}">Авторы</a></li>
+      <li class="breadcrumb-item active" th:text="${author.name}"></li>
+    </ol>
+  </nav>
+
+  <div class="row">
+    <!-- Author Info -->
+    <div class="col-md-4 mb-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="fas fa-user-edit fa-5x text-primary"></i>
+          </div>
+          <h3 th:text="${author.name}"></h3>
+
+          <div class="text-muted mb-3">
+            <div th:if="${author.country}" class="mb-2">
+              <i class="fas fa-globe me-2"></i>
+              <span th:text="${author.country}"></span>
+            </div>
+            <div th:if="${author.birthDate}" class="mb-2">
+              <i class="fas fa-birthday-cake me-2"></i>
+              <span th:text="${#temporals.format(author.birthDate, 'dd.MM.yyyy')}"></span>
+            </div>
+            <div class="mb-2">
+              <i class="fas fa-book me-2"></i>
+              <span th:text="${author.books.size()} + ' книг в библиотеке'"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Author Details -->
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Биография</h5>
+        </div>
+        <div class="card-body">
+          <p class="card-text" th:text="${author.biography ?: 'Биография автора скоро появится.'}"></p>
+        </div>
+      </div>
+
+      <!-- Author's Books -->
+      <div class="card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Книги автора</h5>
+          <span class="badge bg-primary" th:text="${author.books.size()}"></span>
+        </div>
+        <div class="card-body">
+          <div th:if="${!author.books.empty}" class="row">
+            <div th:each="book : ${author.books}" class="col-md-6 mb-3">
+              <div class="card book-card h-100">
+                <div class="card-body">
+                  <div class="d-flex align-items-start">
+                    <img th:src="${book.coverImagePath}"
+                         class="rounded me-3"
+                         style="width: 60px; height: 80px; object-fit: cover;"
+                         alt="Обложка">
+                    <div class="flex-grow-1">
+                      <h6 class="card-title" th:text="${book.title}"></h6>
+                      <p class="card-text small text-muted mb-1" th:text="${book.genre.name}"></p>
+                      <p class="card-text small text-muted mb-2" th:text="${book.publicationYear}"></p>
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span th:if="${book.available}" class="badge bg-success">Доступна</span>
+                        <span th:unless="${book.available}" class="badge bg-secondary">Недоступна</span>
+                        <a th:href="@{/books/{id}(id=${book.id})}" class="btn btn-sm btn-outline-primary">
+                          Читать
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div th:if="${author.books.empty}" class="text-center py-4">
+            <i class="fas fa-book fa-3x text-muted mb-3"></i>
+            <p class="text-muted">У автора пока нет книг в библиотеке</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{base :: footer}"></div>
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{base :: layout(~{::content}, ${author.name})}">
 <body>
