@@ -1,110 +1,149 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{base :: layout(~{::content}, ${title != null} ? ${title} : 'Все книги')}">
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} ?: 'Все книги - Онлайн Библиотека'">Все книги - Онлайн Библиотека</title>
+    <th:block th:replace="~{base :: head}"></th:block>
+</head>
 <body>
-<content>
-    <div class="container">
-        <!-- Заголовок и фильтры -->
-        <div class="row mb-4">
-            <div class="col-md-8">
-                <h1 th:text="${title != null} ? ${title} : 'Все книги'"></h1>
-                <p class="text-muted" th:if="${booksPage.totalElements > 0}">
-                    Найдено книг: <span th:text="${booksPage.totalElements}"></span>
-                </p>
+<div th:replace="~{base :: nav}"></div>
+
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+                    <li class="breadcrumb-item active" th:text="${title} ?: 'Все книги'"></li>
+                </ol>
+            </nav>
+            <h1 th:text="${title} ?: 'Все книги'"></h1>
+            <p class="text-muted" th:text="${booksPage.totalElements} + ' книг найдено'"></p>
+        </div>
+    </div>
+
+    <!-- Filters and Sorting -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="d-flex gap-2 flex-wrap">
+                <a th:href="@{/books/available}" class="btn btn-outline-success btn-sm">
+                    <i class="fas fa-check-circle me-1"></i>Доступные
+                </a>
+                <a th:href="@{/genres/popular}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-tags me-1"></i>Популярные жанры
+                </a>
+                <a th:href="@{/authors/popular}" class="btn btn-outline-info btn-sm">
+                    <i class="fas fa-users me-1"></i>Популярные авторы
+                </a>
             </div>
-            <div class="col-md-4">
-                <!-- Сортировка -->
-                <div class="d-flex gap-2">
-                    <select class="form-select" onchange="location = this.value;">
-                        <option th:value="@{/books?sort=title&direction=asc}"
-                                th:selected="${sort == 'title' && direction == 'asc'}">
-                            По названию (А-Я)
-                        </option>
-                        <option th:value="@{/books?sort=title&direction=desc}"
-                                th:selected="${sort == 'title' && direction == 'desc'}">
-                            По названию (Я-А)
-                        </option>
-                        <option th:value="@{/books?sort=publicationYear&direction=desc}"
-                                th:selected="${sort == 'publicationYear' && direction == 'desc'}">
-                            Сначала новые
-                        </option>
-                        <option th:value="@{/books?sort=publicationYear&direction=asc}"
-                                th:selected="${sort == 'publicationYear' && direction == 'asc'}">
-                            Сначала старые
-                        </option>
-                    </select>
+        </div>
+        <div class="col-md-4">
+            <div class="d-flex gap-2">
+                <select class="form-select form-select-sm" onchange="location = this.value;">
+                    <option th:value="@{/books(sort='title', direction='asc')}"
+                            th:selected="${sort == 'title' and direction == 'asc'}">Название (А-Я)</option>
+                    <option th:value="@{/books(sort='title', direction='desc')}"
+                            th:selected="${sort == 'title' and direction == 'desc'}">Название (Я-А)</option>
+                    <option th:value="@{/books(sort='publicationYear', direction='desc')}"
+                            th:selected="${sort == 'publicationYear' and direction == 'desc'}">Сначала новые</option>
+                    <option th:value="@{/books(sort='publicationYear', direction='asc')}"
+                            th:selected="${sort == 'publicationYear' and direction == 'asc'}">Сначала старые</option>
+                    <option th:value="@{/books(sort='createdAt', direction='desc')}"
+                            th:selected="${sort == 'createdAt' and direction == 'desc'}">Сначала добавленные</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Books Grid -->
+    <div class="row">
+        <div th:each="book : ${booksPage.content}" class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card book-card h-100">
+                <div class="position-relative">
+                    <img th:src="${book.coverImagePath}" class="card-img-top"
+                         alt="Обложка книги" style="height: 200px; object-fit: cover;">
+                    <div class="position-absolute top-0 end-0 m-2">
+                            <span th:if="${book.available}" class="badge bg-success">
+                                <i class="fas fa-check"></i>
+                            </span>
+                        <span th:unless="${book.available}" class="badge bg-secondary">
+                                <i class="fas fa-clock"></i>
+                            </span>
+                    </div>
                 </div>
-            </div>
-        </div>
+                <div class="card-body d-flex flex-column">
+                    <h6 class="card-title" th:text="${book.title}"></h6>
+                    <p class="card-text small text-muted mb-1" th:text="${book.author.name}"></p>
+                    <p class="card-text small text-muted" th:text="${book.genre.name}"></p>
 
-        <!-- Список книг -->
-        <div th:if="${booksPage.empty}" class="alert alert-info">
-            <i class="fas fa-info-circle"></i> Книги не найдены
-        </div>
-
-        <div th:unless="${booksPage.empty}" class="row">
-            <div th:each="book : ${booksPage.content}" class="col-xl-3 col-lg-4 col-md-6 mb-4">
-                <div class="card h-100 shadow-sm">
-                    <img th:src="@{${book.coverImagePath}}"
-                         th:alt="${book.title}"
-                         class="card-img-top book-cover"
-                         style="height: 200px; object-fit: cover;">
-                    <div class="card-body d-flex flex-column">
-                        <h6 class="card-title" th:text="${book.title}"></h6>
-                        <p class="card-text text-muted small mb-1">
-                            <i class="fas fa-user"></i> <span th:text="${book.author.name}"></span>
-                        </p>
-                        <p class="card-text text-muted small mb-2">
-                            <i class="fas fa-tag"></i> <span th:text="${book.genre.name}"></span>
-                        </p>
-                        <p class="card-text small text-truncate" th:text="${book.shortDescription}"></p>
-
-                        <div class="mt-auto">
-                            <div class="d-flex justify-content-between align-items-center">
-                                    <span class="badge"
-                                          th:class="${book.available} ? 'bg-success' : 'bg-secondary'"
-                                          th:text="${book.available} ? 'Доступна' : 'Выдана'">
-                                    </span>
-                                <small class="text-muted" th:text="${book.publicationYear}"></small>
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted" th:text="${book.publicationYear}"></small>
+                            <div class="btn-group">
+                                <a th:href="@{/books/{id}(id=${book.id})}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
                             </div>
-                            <a th:href="@{/books/{id}(id=${book.id})}"
-                               class="btn btn-primary btn-sm w-100 mt-2">
-                                <i class="fas fa-eye"></i> Подробнее
-                            </a>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Пагинация -->
-        <div th:if="${booksPage.totalPages > 1}" class="row mt-4">
-            <div class="col-12">
-                <nav>
-                    <ul class="pagination justify-content-center">
-                        <li class="page-item" th:class="${currentPage == 0} ? 'disabled' : ''">
-                            <a class="page-link" th:href="@{${#request.requestURI} + '?page=' + ${currentPage - 1} + '&size=' + ${booksPage.size} + '&sort=' + ${sort} + '&direction=' + ${direction}}">
-                                Назад
-                            </a>
-                        </li>
-
-                        <li th:each="page : ${#numbers.sequence(0, booksPage.totalPages - 1)}"
-                            class="page-item" th:class="${page == currentPage} ? 'active' : ''">
-                            <a class="page-link"
-                               th:href="@{${#request.requestURI} + '?page=' + ${page} + '&size=' + ${booksPage.size} + '&sort=' + ${sort} + '&direction=' + ${direction}}"
-                               th:text="${page + 1}"></a>
-                        </li>
-
-                        <li class="page-item" th:class="${currentPage == booksPage.totalPages - 1} ? 'disabled' : ''">
-                            <a class="page-link" th:href="@{${#request.requestURI} + '?page=' + ${currentPage + 1} + '&size=' + ${booksPage.size} + '&sort=' + ${sort} + '&direction=' + ${direction}}">
-                                Вперед
-                            </a>
-                        </li>
-                    </ul>
-                </nav>
+        <!-- Empty State -->
+        <div th:if="${booksPage.content.empty}" class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-book fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">Книги не найдены</h4>
+                <p class="text-muted">Попробуйте изменить параметры поиска или фильтрации</p>
+                <a th:href="@{/books}" class="btn btn-primary">Сбросить фильтры</a>
             </div>
         </div>
     </div>
-</content>
+
+    <!-- Pagination -->
+    <nav th:if="${booksPage.totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link" th:href="@{/books(page=${currentPage - 1}, size=${param.size}, sort=${sort}, direction=${direction})}">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            </li>
+
+            <li th:each="i : ${#numbers.sequence(0, booksPage.totalPages - 1)}"
+                class="page-item" th:classappend="${i == currentPage} ? 'active'">
+                <a class="page-link"
+                   th:href="@{/books(page=${i}, size=${param.size}, sort=${sort}, direction=${direction})}"
+                   th:text="${i + 1}"></a>
+            </li>
+
+            <li class="page-item" th:classappend="${currentPage == booksPage.totalPages - 1} ? 'disabled'">
+                <a class="page-link" th:href="@{/books(page=${currentPage + 1}, size=${param.size}, sort=${sort}, direction=${direction})}">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Page Size Selector -->
+    <div class="row mt-3">
+        <div class="col text-center">
+            <small class="text-muted">
+                Показывать по:
+                <a th:href="@{/books(size=12, sort=${sort}, direction=${direction})}"
+                   th:classappend="${param.size == 12 or param.size == null} ? 'fw-bold' : ''">12</a> |
+                <a th:href="@{/books(size=24, sort=${sort}, direction=${direction})}"
+                   th:classappend="${param.size == 24} ? 'fw-bold' : ''">24</a> |
+                <a th:href="@{/books(size=48, sort=${sort}, direction=${direction})}"
+                   th:classappend="${param.size == 48} ? 'fw-bold' : ''">48</a>
+            </small>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{base :: footer}"></div>
 </body>
 </html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="'Книги ' + ${year} + ' года - Онлайн Библиотека'">Книги по году - Онлайн Библиотека</title>
+  <th:block th:replace="~{base :: head}"></th:block>
+</head>
+<body>
+<div th:replace="~{base :: nav}"></div>
+
+<div class="container mt-4">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+      <li class="breadcrumb-item"><a th:href="@{/books}">Книги</a></li>
+      <li class="breadcrumb-item active" th:text="'Книги ' + ${year} + ' года'"></li>
+    </ol>
+  </nav>
+
+  <!-- Year Header -->
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <h1 th:text="'Книги ' + ${year} + ' года'"></h1>
+      <p class="text-muted" th:text="${booksPage.totalElements} + ' книг найдено'"></p>
+
+      <div class="mt-3">
+        <p class="card-text">
+          Книги, опубликованные в <strong th:text="${year}"></strong> году.
+          Откройте для себя литературные произведения этого периода.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-light">
+        <div class="card-body text-center">
+          <i class="fas fa-calendar-alt fa-3x text-primary mb-3"></i>
+          <h2 th:text="${year}"></h2>
+          <p class="text-muted mb-0">Год издания</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Year Navigation -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <h6>Другие годы:</h6>
+          <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/books/year/2024}" class="btn btn-outline-primary btn-sm">2024</a>
+            <a th:href="@{/books/year/2023}" class="btn btn-outline-primary btn-sm">2023</a>
+            <a th:href="@{/books/year/2022}" class="btn btn-outline-primary btn-sm">2022</a>
+            <a th:href="@{/books/year/2021}" class="btn btn-outline-primary btn-sm">2021</a>
+            <a th:href="@{/books/year/2020}" class="btn btn-outline-primary btn-sm">2020</a>
+            <a th:href="@{/books/year/2019}" class="btn btn-outline-primary btn-sm">2019</a>
+            <a th:href="@{/books/year/2018}" class="btn btn-outline-primary btn-sm">2018</a>
+            <a th:href="@{/books}" class="btn btn-outline-secondary btn-sm">Все годы</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Books Grid -->
+  <div class="row">
+    <div th:each="book : ${booksPage.content}" class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-4">
+      <div class="card book-card h-100">
+        <div class="position-relative">
+          <img th:src="${book.coverImagePath}" class="card-img-top"
+               alt="Обложка книги" style="height: 200px; object-fit: cover;">
+          <div class="position-absolute top-0 end-0 m-2">
+                            <span th:if="${book.available}" class="badge bg-success">
+                                <i class="fas fa-check"></i>
+                            </span>
+            <span th:unless="${book.available}" class="badge bg-secondary">
+                                <i class="fas fa-clock"></i>
+                            </span>
+          </div>
+        </div>
+        <div class="card-body d-flex flex-column">
+          <h6 class="card-title" th:text="${book.title}"></h6>
+          <p class="card-text small text-muted mb-1" th:text="${book.author.name}"></p>
+          <p class="card-text small text-muted" th:text="${book.genre.name}"></p>
+
+          <div class="mt-auto">
+            <div class="d-flex justify-content-between align-items-center">
+              <small class="text-muted" th:text="${book.publicationYear}"></small>
+              <a th:href="@{/books/{id}(id=${book.id})}"
+                 class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-eye"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${booksPage.content.empty}" class="col-12">
+      <div class="text-center py-5">
+        <i class="fas fa-book fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">Книги не найдены</h4>
+        <p class="text-muted">В <span th:text="${year}"></span> году книги еще не добавлены в библиотеку</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <a th:href="@{/books}" class="btn btn-primary">Все книги</a>
+          <a th:href="@{/books/year/2023}" class="btn btn-outline-primary">Книги 2023 года</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <nav th:if="${booksPage.totalPages > 1}" class="mt-4">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+        <a class="page-link" th:href="@{/books/year/{year}(year=${year}, page=${currentPage - 1}, size=${param.size})}">
+          <i class="fas fa-chevron-left"></i>
+        </a>
+      </li>
+
+      <li th:each="i : ${#numbers.sequence(0, booksPage.totalPages - 1)}"
+          class="page-item" th:classappend="${i == currentPage} ? 'active'">
+        <a class="page-link"
+           th:href="@{/books/year/{year}(year=${year}, page=${i}, size=${param.size})}"
+           th:text="${i + 1}"></a>
+      </li>
+
+      <li class="page-item" th:classappend="${currentPage == booksPage.totalPages - 1} ? 'disabled'">
+        <a class="page-link" th:href="@{/books/year/{year}(year=${year}, page=${currentPage + 1}, size=${param.size})}">
+          <i class="fas fa-chevron-right"></i>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
+
+<div th:replace="~{base :: footer}"></div>
+</body>
+</html>

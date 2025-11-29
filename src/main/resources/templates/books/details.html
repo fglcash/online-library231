@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{base :: layout(~{::content})}">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title th:text="${book.title + ' - Онлайн Библиотека'}">Детали книги</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${book.title} + ' - Онлайн Библиотека'">Детали книги - Онлайн Библиотека</title>
+    <th:block th:replace="~{base :: head}"></th:block>
 </head>
 <body>
-<content>
+<div th:replace="~{base :: nav}"></div>
+
+<div class="container mt-4">
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb">
@@ -18,61 +22,55 @@
     <div class="row">
         <!-- Book Cover and Actions -->
         <div class="col-md-4 mb-4">
-            <div class="book-cover-detail text-center">
-                <img th:src="@{${book.coverImagePath}}"
-                     th:alt="${book.title}"
-                     class="img-fluid rounded shadow book-cover-large">
+            <div class="card">
+                <img th:src="${book.coverImagePath}" class="card-img-top"
+                     alt="Обложка книги" style="max-height: 400px; object-fit: contain;">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                            <span th:if="${book.available}" class="badge bg-success fs-6">
+                                <i class="fas fa-check me-1"></i>Доступна для чтения
+                            </span>
+                        <span th:unless="${book.available}" class="badge bg-secondary fs-6">
+                                <i class="fas fa-clock me-1"></i>Скоро будет доступна
+                            </span>
+                    </div>
 
-                <!-- Availability Badge -->
-                <div class="mt-3">
-                        <span th:if="${book.available}"
-                              class="badge bg-success fs-6 p-2">
-                              <i class="bi bi-check-circle-fill"></i> Доступна для чтения
-                        </span>
-                    <span th:unless="${book.available}"
-                          class="badge bg-secondary fs-6 p-2">
-                              <i class="bi bi-x-circle-fill"></i> Временно недоступна
-                        </span>
-                </div>
+                    <div class="d-grid gap-2">
+                        <button th:if="${book.available}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-book-open me-2"></i>Начать читать
+                        </button>
+                        <button th:unless="${book.available}" class="btn btn-secondary btn-lg" disabled>
+                            <i class="fas fa-clock me-2"></i>Скоро будет доступна
+                        </button>
 
-                <!-- Action Buttons -->
-                <div class="mt-4 d-grid gap-2">
-                    <button class="btn btn-primary btn-lg">
-                        <i class="bi bi-book"></i> Читать онлайн
-                    </button>
-                    <button class="btn btn-outline-primary btn-favorite"
-                            data-book-id="${book.id}">
-                        <i class="bi bi-heart"></i> В избранное
-                    </button>
-                    <div sec:authorize="hasRole('ADMIN')" class="mt-2">
-                        <a th:href="@{/admin/books/edit/{id}(id=${book.id})}"
-                           class="btn btn-warning btn-sm">
-                            <i class="bi bi-pencil"></i> Редактировать
-                        </a>
+                        <button class="btn btn-outline-secondary">
+                            <i class="fas fa-bookmark me-2"></i>Добавить в закладки
+                        </button>
                     </div>
-                </div>
 
-                <!-- Book Metadata -->
-                <div class="book-metadata mt-4 text-start">
-                    <div class="d-flex justify-content-between border-bottom py-2">
-                        <span class="text-muted">ISBN:</span>
-                        <span th:text="${book.isbn ?: 'Не указан'}"></span>
-                    </div>
-                    <div class="d-flex justify-content-between border-bottom py-2">
-                        <span class="text-muted">Год издания:</span>
-                        <span th:text="${book.publicationYear ?: 'Не указан'}"></span>
-                    </div>
-                    <div class="d-flex justify-content-between border-bottom py-2">
-                        <span class="text-muted">Язык:</span>
-                        <span th:text="${book.language}"></span>
-                    </div>
-                    <div class="d-flex justify-content-between border-bottom py-2">
-                        <span class="text-muted">Страниц:</span>
-                        <span th:text="${book.pages ?: 'Не указано'}"></span>
-                    </div>
-                    <div class="d-flex justify-content-between py-2">
-                        <span class="text-muted">Издатель:</span>
-                        <span th:text="${book.publisher ?: 'Не указан'}"></span>
+                    <hr>
+
+                    <div class="text-start small">
+                        <div class="mb-2">
+                            <strong>Год издания:</strong>
+                            <span th:text="${book.publicationYear} ?: 'Не указан'"></span>
+                        </div>
+                        <div class="mb-2">
+                            <strong>ISBN:</strong>
+                            <span th:text="${book.isbn} ?: 'Не указан'"></span>
+                        </div>
+                        <div class="mb-2">
+                            <strong>Издательство:</strong>
+                            <span th:text="${book.publisher} ?: 'Не указано'"></span>
+                        </div>
+                        <div class="mb-2">
+                            <strong>Страниц:</strong>
+                            <span th:text="${book.pages} ?: 'Не указано'"></span>
+                        </div>
+                        <div class="mb-2">
+                            <strong>Язык:</strong>
+                            <span th:text="${book.language}"></span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -80,63 +78,100 @@
 
         <!-- Book Details -->
         <div class="col-md-8">
-            <div class="book-details">
-                <h1 class="display-5 fw-bold mb-3" th:text="${book.title}"></h1>
+            <div class="card">
+                <div class="card-body">
+                    <h1 class="card-title" th:text="${book.title}"></h1>
 
-                <!-- Author Info -->
-                <div class="author-section mb-4">
-                    <h4 class="text-primary">
-                        <i class="bi bi-person"></i>
+                    <div class="mb-3">
                         <a th:href="@{/authors/{id}(id=${book.author.id})}"
-                           class="text-decoration-none">
+                           class="text-decoration-none h5 text-primary">
+                            <i class="fas fa-user me-2"></i>
                             <span th:text="${book.author.name}"></span>
                         </a>
-                    </h4>
-                    <p class="text-muted" th:if="${book.author.biography}"
-                       th:text="${book.author.biography}"></p>
-                </div>
-
-                <!-- Genre -->
-                <div class="mb-4">
-                        <span class="badge bg-primary fs-6 p-2">
-                            <i class="bi bi-tag"></i>
-                            <a th:href="@{/books?genre={name}(name=${book.genre.name})}"
-                               class="text-white text-decoration-none">
-                                <span th:text="${book.genre.name}"></span>
-                            </a>
-                        </span>
-                </div>
-
-                <!-- Description -->
-                <div class="book-description-section mb-4">
-                    <h5 class="mb-3">Описание</h5>
-                    <div class="description-content">
-                        <p th:if="${book.description}"
-                           th:text="${book.description}"
-                           class="lead"></p>
-                        <p th:unless="${book.description}"
-                           class="text-muted fst-italic">
-                            Описание для этой книги пока не добавлено.
-                        </p>
                     </div>
-                </div>
 
-                <!-- Additional Info -->
-                <div class="additional-info mb-4">
-                    <h5 class="mb-3">Дополнительная информация</h5>
+                    <div class="mb-4">
+                        <a th:href="@{/books/genre/{id}(id=${book.genre.id})}"
+                           class="badge bg-primary text-decoration-none fs-6">
+                            <i class="fas fa-tag me-1"></i>
+                            <span th:text="${book.genre.name}"></span>
+                        </a>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5>Описание</h5>
+                        <p class="card-text" th:text="${book.description} ?: 'Описание книги скоро появится.'"></p>
+                    </div>
+
+                    <!-- Book Statistics -->
+                    <div class="row text-center mb-4">
+                        <div class="col-4">
+                            <div class="stat-number">4.5</div>
+                            <small class="text-muted">Рейтинг</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-number">156</div>
+                            <small class="text-muted">Читают сейчас</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-number">2.4K</div>
+                            <small class="text-muted">Прочитали</small>
+                        </div>
+                    </div>
+
+                    <!-- Additional Info -->
                     <div class="row">
-                        <div class="col-sm-6">
-                            <div class="info-item mb-2">
-                                <i class="bi bi-calendar text-primary me-2"></i>
-                                <strong>Дата добавления:</strong>
-                                <span th:text="${#dates.format(book.createdAt, 'dd.MM.yyyy')}"></span>
+                        <div class="col-md-6">
+                            <h6>Информация о книге</h6>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <td><strong>Добавлена:</strong></td>
+                                    <td th:text="${#temporals.format(book.createdAt, 'dd.MM.yyyy')}"></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Обновлена:</strong></td>
+                                    <td th:text="${#temporals.format(book.updatedAt, 'dd.MM.yyyy')}"></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Теги</h6>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="badge bg-light text-dark" th:text="${book.genre.name}"></span>
+                                <span class="badge bg-light text-dark" th:text="${book.language}"></span>
+                                <span th:if="${book.publicationYear}"
+                                      class="badge bg-light text-dark"
+                                      th:text="${book.publicationYear} + ' год'"></span>
                             </div>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="info-item mb-2">
-                                <i class="bi bi-eye text-primary me-2"></i>
-                                <strong>Просмотры:</strong>
-                                <span>1,234</span> <!-- Статистика для будущей реализации -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Author Information -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Об авторе</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h6 th:text="${book.author.name}"></h6>
+                            <p class="card-text" th:text="${book.author.biography} ?: 'Информация об авторе скоро появится.'"></p>
+                            <a th:href="@{/authors/{id}(id=${book.author.id})}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-user me-1"></i>Все книги автора
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-muted small">
+                                <div th:if="${book.author.country}" class="mb-2">
+                                    <i class="fas fa-globe me-2"></i>
+                                    <span th:text="${book.author.country}"></span>
+                                </div>
+                                <div th:if="${book.author.birthDate}" class="mb-2">
+                                    <i class="fas fa-birthday-cake me-2"></i>
+                                    <span th:text="${#temporals.format(book.author.birthDate, 'dd.MM.yyyy')}"></span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -145,50 +180,34 @@
         </div>
     </div>
 
-    <!-- Similar Books Section -->
-    <div th:if="${not similarBooks.empty}" class="mt-5">
-        <div class="section-header mb-4">
-            <h3 class="section-title">Похожие книги</h3>
-            <p class="text-muted">Книги того же автора или жанра</p>
-        </div>
-
-        <div class="row">
-            <div th:each="similarBook : ${similarBooks}"
-                 class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-3">
-                <div class="card h-100 similar-book-card">
-                    <a th:href="@{/books/{id}(id=${similarBook.id})}" class="text-decoration-none">
-                        <img th:src="@{${similarBook.coverImagePath}}"
-                             th:alt="${similarBook.title}"
-                             class="card-img-top similar-book-cover">
-                    </a>
-                    <div class="card-body p-2">
-                        <h6 class="card-title similar-book-title"
-                            th:text="${similarBook.title}"></h6>
-                        <small class="text-muted similar-book-author"
-                               th:text="${similarBook.author.name}"></small>
+    <!-- Similar Books -->
+    <div th:if="${not similarBooks.empty}" class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Похожие книги</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div th:each="similarBook : ${similarBooks}" class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-3">
+                            <div class="card book-card h-100">
+                                <img th:src="${similarBook.coverImagePath}" class="card-img-top"
+                                     alt="Обложка книги" style="height: 150px; object-fit: cover;">
+                                <div class="card-body">
+                                    <h6 class="card-title small" th:text="${similarBook.title}"></h6>
+                                    <p class="card-text small text-muted" th:text="${similarBook.author.name}"></p>
+                                    <a th:href="@{/books/{id}(id=${similarBook.id})}"
+                                       class="btn btn-sm btn-outline-primary w-100">Подробнее</a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Reviews Section (Placeholder for Future Implementation) -->
-    <div class="mt-5">
-        <div class="section-header mb-4">
-            <h3 class="section-title">Отзывы и рецензии</h3>
-            <p class="text-muted">Что читатели думают об этой книге</p>
-        </div>
-
-        <div class="alert alert-info">
-            <div class="d-flex align-items-center">
-                <i class="bi bi-info-circle me-2"></i>
-                <div>
-                    <strong>Система отзывов в разработке</strong>
-                    <p class="mb-0">Скоро вы сможете оставлять свои отзывы и оценки книгам.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</content>
+<div th:replace="~{base :: footer}"></div>
 </body>
 </html>

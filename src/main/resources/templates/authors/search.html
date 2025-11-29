@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Поиск авторов - Онлайн Библиотека</title>
+  <th:block th:replace="~{base :: head}"></th:block>
+</head>
+<body>
+<div th:replace="~{base :: nav}"></div>
+
+<div class="container mt-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+          <li class="breadcrumb-item"><a th:href="@{/authors}">Авторы</a></li>
+          <li class="breadcrumb-item active">Поиск</li>
+        </ol>
+      </nav>
+
+      <h1>Поиск авторов</h1>
+
+      <!-- Search Form -->
+      <form th:action="@{/authors/search}" method="get" class="mb-4">
+        <div class="row">
+          <div class="col-md-8">
+            <div class="input-group">
+              <input type="text" name="q" class="form-control form-control-lg"
+                     placeholder="Введите имя автора..."
+                     th:value="${param.q}" required>
+              <button class="btn btn-primary btn-lg" type="submit">
+                <i class="fas fa-search"></i> Найти
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Search Results Info -->
+      <div th:if="${param.q}" class="alert alert-info">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <i class="fas fa-info-circle me-2"></i>
+            Найдено <strong th:text="${authorsPage.totalElements}"></strong> авторов по запросу:
+            "<strong th:text="${param.q}"></strong>"
+          </div>
+          <a th:href="@{/authors}" class="btn btn-outline-primary btn-sm">
+            <i class="fas fa-times me-1"></i>Очистить поиск
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Suggestions -->
+  <div th:if="${param.q and authorsPage.content.empty}" class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body text-center py-5">
+          <i class="fas fa-search fa-4x text-muted mb-3"></i>
+          <h4 class="text-muted">Авторы не найдены</h4>
+          <p class="text-muted mb-4">Попробуйте изменить поисковый запрос</p>
+
+          <div class="mt-4">
+            <h6>Популярные авторы:</h6>
+            <div class="d-flex flex-wrap gap-2 justify-content-center">
+              <a th:href="@{/authors/search(q='Пушкин')}" class="btn btn-outline-primary btn-sm">Пушкин</a>
+              <a th:href="@{/authors/search(q='Толстой')}" class="btn btn-outline-primary btn-sm">Толстой</a>
+              <a th:href="@{/authors/search(q='Достоевский')}" class="btn btn-outline-primary btn-sm">Достоевский</a>
+              <a th:href="@{/authors/search(q='Чехов')}" class="btn btn-outline-primary btn-sm">Чехов</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authors Grid -->
+  <div th:if="${not authorsPage.content.empty}" class="row">
+    <div th:each="author : ${authorsPage.content}" class="col-xl-3 col-lg-4 col-md-6 mb-4">
+      <div class="card author-card h-100">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="fas fa-user-edit fa-4x text-primary"></i>
+          </div>
+          <h5 class="card-title" th:text="${author.name}"></h5>
+
+          <div class="text-muted small mb-3">
+            <div th:if="${author.country}">
+              <i class="fas fa-globe me-1"></i>
+              <span th:text="${author.country}"></span>
+            </div>
+            <div class="mt-2">
+              <span class="badge bg-info" th:text="${author.books.size()} + ' книг'"></span>
+            </div>
+          </div>
+
+          <p class="card-text small text-muted"
+             th:text="${author.biography ? #strings.abbreviate(author.biography, 100) : 'Биография автора скоро появится'}">
+          </p>
+
+          <div class="mt-auto">
+            <a th:href="@{/authors/{id}(id=${author.id})}" class="btn btn-sm btn-outline-primary w-100">
+              Подробнее
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <nav th:if="${authorsPage.totalPages > 1}" class="mt-4">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+        <a class="page-link"
+           th:href="@{/authors/search(q=${param.q}, page=${currentPage - 1}, size=${param.size})}">
+          <i class="fas fa-chevron-left"></i>
+        </a>
+      </li>
+
+      <li th:each="i : ${#numbers.sequence(0, authorsPage.totalPages - 1)}"
+          class="page-item" th:classappend="${i == currentPage} ? 'active'">
+        <a class="page-link"
+           th:href="@{/authors/search(q=${param.q}, page=${i}, size=${param.size})}"
+           th:text="${i + 1}"></a>
+      </li>
+
+      <li class="page-item" th:classappend="${currentPage == authorsPage.totalPages - 1} ? 'disabled'">
+        <a class="page-link"
+           th:href="@{/authors/search(q=${param.q}, page=${currentPage + 1}, size=${param.size})}">
+          <i class="fas fa-chevron-right"></i>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
+
+<div th:replace="~{base :: footer}"></div>
+</body>
+</html>

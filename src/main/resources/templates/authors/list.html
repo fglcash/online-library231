@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Все авторы - Онлайн Библиотека</title>
+  <th:block th:replace="~{base :: head}"></th:block>
+  <style>
+    .author-card {
+        transition: transform 0.2s ease;
+    }
+    .author-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+<div th:replace="~{base :: nav}"></div>
+
+<div class="container mt-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+          <li class="breadcrumb-item active">Авторы</li>
+        </ol>
+      </nav>
+      <h1>Все авторы</h1>
+      <p class="text-muted">
+        <span th:text="'Найдено '"></span>
+        <span th:text="${authorsPage.totalElements}"></span>
+        <span th:text="' авторов'"></span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Authors Grid -->
+  <div class="row">
+    <div th:each="author : ${authorsPage.content}" class="col-xl-3 col-lg-4 col-md-6 mb-4">
+      <div class="card author-card h-100">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="fas fa-user-edit fa-4x text-primary"></i>
+          </div>
+          <h5 class="card-title" th:text="${author.name}"></h5>
+
+          <div class="text-muted small mb-3">
+            <div th:if="${author.country}">
+              <i class="fas fa-globe me-1"></i>
+              <span th:text="${author.country}"></span>
+            </div>
+            <div th:if="${author.birthDate}">
+              <i class="fas fa-birthday-cake me-1"></i>
+              <span th:text="${#temporals.format(author.birthDate, 'dd.MM.yyyy')}"></span>
+            </div>
+          </div>
+
+          <p class="card-text small text-muted">
+                            <span th:if="${author.biography}">
+                                <span th:text="${#strings.length(author.biography) > 100 ? #strings.substring(author.biography, 0, 100) + '...' : author.biography}"></span>
+                            </span>
+            <span th:unless="${author.biography}">
+                                Биография автора скоро появится
+                            </span>
+          </p>
+
+          <div class="mt-auto">
+            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-info">
+                                    <span th:text="${author.books.size()}"></span>
+                                    <span th:text="' книг'"></span>
+                                </span>
+              <a th:href="@{/authors/{id}(id=${author.id})}" class="btn btn-sm btn-outline-primary">
+                Подробнее
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${authorsPage.content.empty}" class="col-12">
+      <div class="text-center py-5">
+        <i class="fas fa-user-edit fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">Авторы не найдены</h4>
+        <p class="text-muted">Авторы появятся в библиотеке скоро</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div th:if="${authorsPage.totalPages > 1}" class="mt-4">
+    <nav>
+      <ul class="pagination justify-content-center">
+        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+          <a class="page-link" th:href="@{/authors(page=${currentPage - 1})}">
+            <i class="fas fa-chevron-left"></i>
+          </a>
+        </li>
+
+        <li th:each="i : ${#numbers.sequence(0, authorsPage.totalPages - 1)}"
+            class="page-item" th:classappend="${i == currentPage} ? 'active'">
+          <a class="page-link" th:href="@{/authors(page=${i})}" th:text="${i + 1}"></a>
+        </li>
+
+        <li class="page-item" th:classappend="${currentPage == authorsPage.totalPages - 1} ? 'disabled'">
+          <a class="page-link" th:href="@{/authors(page=${currentPage + 1})}">
+            <i class="fas fa-chevron-right"></i>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<div th:replace="~{base :: footer}"></div>
+</body>
+</html>

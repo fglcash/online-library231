@@ -1,173 +1,463 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{base :: layout(~{::content}, 'Админ панель')}">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ панель - Онлайн Библиотека</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Custom Admin CSS -->
+    <style>
+        .sidebar {
+            background-color: #343a40;
+            min-height: calc(100vh - 56px);
+            padding: 0;
+        }
+        .sidebar .nav-link {
+            color: #adb5bd;
+            padding: 0.75rem 1rem;
+            border-left: 4px solid transparent;
+        }
+        .sidebar .nav-link:hover {
+            color: #fff;
+            background-color: #495057;
+        }
+        .sidebar .nav-link.active {
+            color: #fff;
+            background-color: #495057;
+            border-left-color: #007bff;
+        }
+        .sidebar .nav-link i {
+            width: 20px;
+            text-align: center;
+            margin-right: 10px;
+        }
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .stat-card {
+            transition: transform 0.2s ease;
+            border: none;
+            border-left: 4px solid #007bff;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .stat-card.books { border-left-color: #28a745; }
+        .stat-card.users { border-left-color: #ffc107; }
+        .stat-card.authors { border-left-color: #17a2b8; }
+        .stat-card.genres { border-left-color: #6f42c1; }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .recent-item {
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .recent-item:hover {
+            border-left-color: #007bff;
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
 <body>
-<content>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container-fluid">
-        <h1 class="mb-4">
-            <i class="fas fa-tachometer-alt"></i> Панель управления
-        </h1>
+        <a class="navbar-brand" th:href="@{/admin}">
+            <i class="fas fa-cog me-2"></i>Админ панель
+        </a>
 
-        <!-- Статистика -->
-        <div class="row mb-4">
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="card border-left-primary shadow h-100 py-2">
-                    <div class="card-body">
-                        <div class="row no-gutters align-items-center">
-                            <div class="col mr-2">
-                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                    Всего книг
-                                </div>
-                                <div class="h5 mb-0 font-weight-bold text-gray-800"
-                                     th:text="${totalBooks}"></div>
-                            </div>
-                            <div class="col-auto">
-                                <i class="fas fa-book fa-2x text-gray-300"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="card border-left-success shadow h-100 py-2">
-                    <div class="card-body">
-                        <div class="row no-gutters align-items-center">
-                            <div class="col mr-2">
-                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                    Доступные книги
-                                </div>
-                                <div class="h5 mb-0 font-weight-bold text-gray-800"
-                                     th:text="${availableBooks}"></div>
-                            </div>
-                            <div class="col-auto">
-                                <i class="fas fa-check-circle fa-2x text-gray-300"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="collapse navbar-collapse" id="adminNavbar">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/admin}">
+                        <i class="fas fa-tachometer-alt me-1"></i>Дашборд
+                    </a>
+                </li>
+            </ul>
 
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="card border-left-info shadow h-100 py-2">
-                    <div class="card-body">
-                        <div class="row no-gutters align-items-center">
-                            <div class="col mr-2">
-                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                    Пользователи
-                                </div>
-                                <div class="h5 mb-0 font-weight-bold text-gray-800"
-                                     th:text="${totalUsers}"></div>
-                            </div>
-                            <div class="col-auto">
-                                <i class="fas fa-users fa-2x text-gray-300"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}">
+                        <i class="fas fa-home me-1"></i>На сайт
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-1"></i>
+                        <span sec:authentication="name"></span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/profile}">
+                                <i class="fas fa-user-circle me-2"></i>Профиль
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" class="d-inline">
+                                <button type="submit" class="dropdown-item">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Выход
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
 
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="card border-left-warning shadow h-100 py-2">
-                    <div class="card-body">
-                        <div class="row no-gutters align-items-center">
-                            <div class="col mr-2">
-                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                    Авторы
-                                </div>
-                                <div class="h5 mb-0 font-weight-bold text-gray-800"
-                                     th:text="${totalAuthors}"></div>
-                            </div>
-                            <div class="col-auto">
-                                <i class="fas fa-user-edit fa-2x text-gray-300"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2 sidebar d-none d-md-block">
+            <div class="pt-3">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/admin}">
+                            <i class="fas fa-tachometer-alt"></i>Дашборд
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/books}">
+                            <i class="fas fa-book"></i>Книги
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/authors}">
+                            <i class="fas fa-user-edit"></i>Авторы
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/genres}">
+                            <i class="fas fa-tags"></i>Жанры
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/users}">
+                            <i class="fas fa-users"></i>Пользователи
+                        </a>
+                    </li>
+                    <li class="nav-item mt-3">
+                        <small class="text-muted px-3">СТАТИСТИКА</small>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-chart-bar"></i>Отчеты
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-cog"></i>Настройки
+                        </a>
+                    </li>
+                </ul>
             </div>
         </div>
 
-        <!-- Быстрые действия -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card shadow">
-                    <div class="card-header py-3">
-                        <h6 class="m-0 font-weight-bold text-primary">Быстрые действия</h6>
+        <!-- Main Content -->
+        <div class="col-md-10 ms-sm-auto px-4">
+            <!-- Header -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Дашборд</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-download me-1"></i>Экспорт
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-print me-1"></i>Печать
+                        </button>
                     </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-lg-3 col-md-6 mb-3">
-                                <a th:href="@{/admin/books/new}" class="btn btn-primary btn-block">
-                                    <i class="fas fa-plus"></i> Добавить книгу
+                    <button type="button" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus me-1"></i>Добавить книгу
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                <span th:text="${success}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card stat-card books h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="text-success stat-number" th:text="${totalBooks}">0</div>
+                                    <div class="text-muted">Всего книг</div>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-book fa-2x text-success"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-success">
+                                    <i class="fas fa-check me-1"></i>
+                                    <span th:text="${availableBooks}"></span> доступно
+                                </small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a th:href="@{/admin/books}" class="btn btn-sm btn-outline-success w-100">
+                                Управление книгами
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card stat-card users h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="text-warning stat-number" th:text="${totalUsers}">0</div>
+                                    <div class="text-muted">Пользователей</div>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-users fa-2x text-warning"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-warning">
+                                    <i class="fas fa-user-shield me-1"></i>
+                                    <span sec:authentication="principal.authorities"></span>
+                                </small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a th:href="@{/admin/users}" class="btn btn-sm btn-outline-warning w-100">
+                                Управление пользователями
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card stat-card authors h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="text-info stat-number" th:text="${totalAuthors}">0</div>
+                                    <div class="text-muted">Авторов</div>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-user-edit fa-2x text-info"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-info">
+                                    <i class="fas fa-star me-1"></i>
+                                    Популярные авторы
+                                </small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a th:href="@{/admin/authors}" class="btn btn-sm btn-outline-info w-100">
+                                Управление авторами
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card stat-card genres h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="text-primary stat-number" th:text="${totalGenres}">0</div>
+                                    <div class="text-muted">Жанров</div>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-tags fa-2x text-primary"></i>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-primary">
+                                    <i class="fas fa-chart-pie me-1"></i>
+                                    Статистика по жанрам
+                                </small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a th:href="@{/admin/genres}" class="btn btn-sm btn-outline-primary w-100">
+                                Управление жанрами
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity and Quick Actions -->
+            <div class="row">
+                <!-- Recent Books -->
+                <div class="col-lg-8 mb-4">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Последние добавленные книги</h5>
+                            <a th:href="@{/admin/books}" class="btn btn-sm btn-outline-primary">
+                                Все книги
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${recentBooks.empty}" class="text-center py-4">
+                                <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">Книги еще не добавлены</p>
+                                <a th:href="@{/admin/books/new}" class="btn btn-primary">
+                                    <i class="fas fa-plus me-1"></i>Добавить первую книгу
                                 </a>
                             </div>
-                            <div class="col-lg-3 col-md-6 mb-3">
-                                <a th:href="@{/admin/authors/new}" class="btn btn-success btn-block">
-                                    <i class="fas fa-user-plus"></i> Добавить автора
+
+                            <div th:unless="${recentBooks.empty}" class="list-group list-group-flush">
+                                <div th:each="book : ${recentBooks}" class="list-group-item recent-item">
+                                    <div class="d-flex w-100 justify-content-between align-items-center">
+                                        <div class="d-flex align-items-center">
+                                            <img th:src="${book.coverImagePath}"
+                                                 class="rounded me-3"
+                                                 style="width: 40px; height: 50px; object-fit: cover;"
+                                                 alt="Обложка">
+                                            <div>
+                                                <h6 class="mb-1" th:text="${book.title}"></h6>
+                                                <small class="text-muted" th:text="${book.author.name}"></small>
+                                            </div>
+                                        </div>
+                                        <div class="text-end">
+                                            <small class="text-muted d-block"
+                                                   th:text="${#temporals.format(book.createdAt, 'dd.MM.yyyy')}"></small>
+                                            <span th:if="${book.available}" class="badge bg-success">Доступна</span>
+                                            <span th:unless="${book.available}" class="badge bg-secondary">Недоступна</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="col-lg-4 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Быстрые действия</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a th:href="@{/admin/books/new}" class="btn btn-primary">
+                                    <i class="fas fa-plus me-2"></i>Добавить книгу
+                                </a>
+                                <a th:href="@{/admin/authors/new}" class="btn btn-outline-info">
+                                    <i class="fas fa-user-plus me-2"></i>Добавить автора
+                                </a>
+                                <a th:href="@{/admin/genres/new}" class="btn btn-outline-primary">
+                                    <i class="fas fa-tag me-2"></i>Добавить жанр
+                                </a>
+                                <a th:href="@{/admin/users}" class="btn btn-outline-warning">
+                                    <i class="fas fa-user-cog me-2"></i>Управление пользователями
                                 </a>
                             </div>
-                            <div class="col-lg-3 col-md-6 mb-3">
-                                <a th:href="@{/admin/genres/new}" class="btn btn-info btn-block">
-                                    <i class="fas fa-tag"></i> Добавить жанр
-                                </a>
+                        </div>
+                    </div>
+
+                    <!-- System Info -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">Информация о системе</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-2">
+                                <small class="text-muted">Версия системы:</small>
+                                <div><strong>1.0.0</strong></div>
                             </div>
-                            <div class="col-lg-3 col-md-6 mb-3">
-                                <a th:href="@{/admin/books}" class="btn btn-warning btn-block">
-                                    <i class="fas fa-cog"></i> Управление книгами
-                                </a>
+                            <div class="mb-2">
+                                <small class="text-muted">Последнее обновление:</small>
+                                <div><strong th:text="${#temporals.format(#temporals.createNow(), 'dd.MM.yyyy HH:mm')}"></strong></div>
+                            </div>
+                            <div class="mb-2">
+                                <small class="text-muted">Статус:</small>
+                                <div><span class="badge bg-success">Работает нормально</span></div>
+                            </div>
+                            <div>
+                                <small class="text-muted">Администратор:</small>
+                                <div><strong sec:authentication="name"></strong></div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Последние добавленные книги -->
-        <div class="row">
-            <div class="col-12">
-                <div class="card shadow">
-                    <div class="card-header py-3">
-                        <h6 class="m-0 font-weight-bold text-primary">Последние добавленные книги</h6>
-                    </div>
-                    <div class="card-body">
-                        <div th:if="${recentBooks.empty}" class="alert alert-info">
-                            Пока нет добавленных книг
+            <!-- Charts Placeholder -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Статистика за последние 30 дней</h5>
                         </div>
-                        <div th:unless="${recentBooks.empty}" class="table-responsive">
-                            <table class="table table-bordered">
-                                <thead>
-                                <tr>
-                                    <th>Название</th>
-                                    <th>Автор</th>
-                                    <th>Жанр</th>
-                                    <th>Статус</th>
-                                    <th>Действия</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr th:each="book : ${recentBooks}">
-                                    <td th:text="${book.title}"></td>
-                                    <td th:text="${book.author.name}"></td>
-                                    <td th:text="${book.genre.name}"></td>
-                                    <td>
-                                        <span th:if="${book.available}" class="badge bg-success">Доступна</span>
-                                        <span th:unless="${book.available}" class="badge bg-secondary">Выдана</span>
-                                    </td>
-                                    <td>
-                                        <a th:href="@{/admin/books/{id}/edit(id=${book.id})}"
-                                           class="btn btn-sm btn-outline-primary">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
+                        <div class="card-body">
+                            <div class="text-center py-5">
+                                <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                                <h6 class="text-muted">Графики статистики</h6>
+                                <p class="text-muted small">
+                                    Здесь будут отображаться графики активности пользователей,
+                                    популярности книг и другая статистическая информация.
+                                </p>
+                                <button class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-chart-bar me-1"></i>Просмотреть отчеты
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</content>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom Scripts -->
+<script>
+    // Auto-dismiss alerts after 5 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            setTimeout(function() {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+
+        // Update current time every minute
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeElement = document.querySelector('[data-current-time]');
+            if (timeElement) {
+                timeElement.textContent = now.toLocaleString('ru-RU');
+            }
+        }
+
+        setInterval(updateCurrentTime, 60000);
+        updateCurrentTime();
+    });
+</script>
 </body>
 </html>

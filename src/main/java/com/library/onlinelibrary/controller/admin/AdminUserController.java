@@ -54,6 +54,41 @@ public class AdminUserController {
         return "admin/users/list";
     }
 
+    @GetMapping("/new")
+    public String showCreateForm(Model model) {
+        model.addAttribute("user", new User());
+        model.addAttribute("isEdit", false);
+        return "admin/users/form";
+    }
+
+    @PostMapping
+    public String saveUser(@ModelAttribute User user,
+                           RedirectAttributes redirectAttributes) {
+        try {
+            userService.saveUser(user);
+            redirectAttributes.addFlashAttribute("success",
+                    "Пользователь " + user.getUsername() + " успешно сохранен!");
+            return "redirect:/admin/users";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error",
+                    "Ошибка при сохранении пользователя: " + e.getMessage());
+            return "redirect:/admin/users/new";
+        }
+    }
+
+    @GetMapping("/{id}/edit")
+    public String showEditForm(@PathVariable Long id, Model model) {
+        Optional<User> userOptional = userService.findById(id);
+        if (userOptional.isEmpty()) {
+            model.addAttribute("error", "Пользователь не найден");
+            return "redirect:/admin/users";
+        }
+
+        model.addAttribute("user", userOptional.get());
+        model.addAttribute("isEdit", true);
+        return "admin/users/form";
+    }
+
     @GetMapping("/{id}")
     public String userDetails(@PathVariable Long id, Model model) {
         Optional<User> userOptional = userService.findById(id);
