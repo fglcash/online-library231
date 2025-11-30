@@ -53,7 +53,6 @@ public class HomeController {
         Page<Book> booksPage;
 
         if (query != null && !query.trim().isEmpty()) {
-            // Используем существующий метод searchBooks вместо удаленного
             booksPage = bookRepository.searchBooks(query, pageable);
             model.addAttribute("query", query);
         } else {

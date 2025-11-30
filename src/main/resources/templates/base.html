@@ -64,9 +64,6 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/}">Главная</a>
-                </li>
-                <li class="nav-item">
                     <a class="nav-link" th:href="@{/books}">Книги</a>
                 </li>
                 <li class="nav-item">
@@ -95,6 +92,7 @@
 
             <!-- User Menu -->
             <ul class="navbar-nav">
+                <!-- Показываем для неавторизованных -->
                 <li class="nav-item" sec:authorize="!isAuthenticated()">
                     <a class="nav-link" th:href="@{/login}">
                         <i class="fas fa-sign-in-alt"></i> Вход
@@ -105,26 +103,20 @@
                         <i class="fas fa-user-plus"></i> Регистрация
                     </a>
                 </li>
-                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+
+                <!-- Показываем для авторизованных -->
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link" th:href="@{/profile}">
                         <i class="fas fa-user me-1"></i>
                         <span sec:authentication="name">Пользователь</span>
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li>
-                            <a class="dropdown-item" th:href="@{/profile}">
-                                <i class="fas fa-user-circle me-2"></i>Профиль
-                            </a>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <form th:action="@{/logout}" method="post" class="d-inline">
-                                <button type="submit" class="dropdown-item">
-                                    <i class="fas fa-sign-out-alt me-2"></i>Выход
-                                </button>
-                            </form>
-                        </li>
-                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button type="submit" class="nav-link btn btn-link border-0">
+                            <i class="fas fa-sign-out-alt"></i> Выход
+                        </button>
+                    </form>
                 </li>
             </ul>
         </div>
@@ -133,12 +125,20 @@
 
 <!-- Main Content -->
 <main>
-    <!-- Content block that child templates will override -->
+    <!-- Content block -->
     <div th:fragment="content">
-        <!-- Default content -->
         <div class="container mt-4">
             <h1>Добро пожаловать в Онлайн Библиотеку</h1>
             <p>Это основная страница приложения.</p>
+
+            <!-- Debug info -->
+            <div class="alert alert-info" sec:authorize="isAuthenticated()">
+                <p>Вы авторизованы как: <span sec:authentication="name"></span></p>
+                <p>Роли: <span sec:authentication="principal.authorities"></span></p>
+            </div>
+            <div class="alert alert-warning" sec:authorize="!isAuthenticated()">
+                <p>Вы не авторизованы</p>
+            </div>
         </div>
     </div>
 </main>
@@ -175,15 +175,15 @@
                 <h6>Контакты</h6>
                 <ul class="list-unstyled">
                     <li><i class="fas fa-envelope me-2"></i> info@library.ru</li>
-                    <li><i class="fas fa-phone me-2"></i> +7 (999) 123-45-67</li>
-                    <li><i class="fas fa-map-marker-alt me-2"></i> Москва, Россия</li>
+                    <li><i class="fas fa-phone me-2"></i> +7 (901) 040-96-06</li>
+                    <li><i class="fas fa-map-marker-alt me-2"></i> Ярославль, Россия</li>
                 </ul>
             </div>
         </div>
         <hr>
         <div class="row">
             <div class="col-md-6">
-                <p class="text-muted mb-0">&copy; 2024 Онлайн Библиотека. Все права защищены.</p>
+                <p class="text-muted mb-0">&copy; 2025 Онлайн Библиотека. Все права защищены.</p>
             </div>
             <div class="col-md-6 text-end">
                 <a href="#" class="text-muted me-3"><i class="fab fa-vk"></i></a>
@@ -207,6 +207,15 @@
                 const bsAlert = new bootstrap.Alert(alert);
                 bsAlert.close();
             }, 5000);
+        });
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Инициализируем все dropdown вручную
+        const dropdowns = document.querySelectorAll('.dropdown-toggle');
+        dropdowns.forEach(dropdown => {
+            new bootstrap.Dropdown(dropdown);
         });
     });
 </script>
