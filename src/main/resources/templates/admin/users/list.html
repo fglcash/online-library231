@@ -38,7 +38,7 @@
                     <a th:href="@{/admin}" class="btn btn-outline-secondary">
                         <i class="fas fa-arrow-left"></i> В админку
                     </a>
-                    <a href="/admin/users/new" class="btn btn-primary">
+                    <a th:href="@{/admin/users/new}" class="btn btn-primary">
                         <i class="fas fa-plus"></i> Добавить пользователя
                     </a>
                 </div>
@@ -77,7 +77,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between">
                                 <div>
-                                    <h4 th:text="${usersPage.content.?[enabled].size()}">0</h4>
+                                    <h4 th:text="${#lists.size(usersPage.content.?[enabled == true])}">0</h4>
                                     <p class="mb-0">Активных</p>
                                 </div>
                                 <div class="align-self-center">
@@ -92,7 +92,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between">
                                 <div>
-                                    <h4 th:text="${usersPage.content.?[role == 'ROLE_ADMIN'].size()}">0</h4>
+                                    <h4 th:text="${#lists.size(usersPage.content.?[role == 'ROLE_ADMIN'])}">0</h4>
                                     <p class="mb-0">Администраторов</p>
                                 </div>
                                 <div class="align-self-center">
@@ -107,7 +107,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between">
                                 <div>
-                                    <h4 th:text="${usersPage.content.?[role == 'ROLE_USER'].size()}">0</h4>
+                                    <h4 th:text="${#lists.size(usersPage.content.?[role == 'ROLE_USER'])}">0</h4>
                                     <p class="mb-0">Обычных пользователей</p>
                                 </div>
                                 <div class="align-self-center">
@@ -134,7 +134,7 @@
                             </button>
                         </div>
                         <div class="col-md-2">
-                            <a href="/admin/users" class="btn btn-outline-secondary w-100">
+                            <a th:href="@{/admin/users}" class="btn btn-outline-secondary w-100">
                                 <i class="fas fa-refresh"></i> Сброс
                             </a>
                         </div>
@@ -166,7 +166,7 @@
                                     <div>
                                         <strong th:text="${user.username}"></strong>
                                         <br>
-                                        <small class="text-muted" th:text="${user.fullName}"></small>
+                                        <small class="text-muted" th:text="${user.fullName} ?: 'Не указано'"></small>
                                     </div>
                                 </td>
                                 <td th:text="${user.email}"></td>
@@ -227,7 +227,7 @@
                                     </div>
                                 </td>
                             </tr>
-                            <tr th:if="${usersPage.content.empty}">
+                            <tr th:if="${#lists.isEmpty(usersPage.content)}">
                                 <td colspan="8" class="text-center text-muted py-4">
                                     <i class="fas fa-users fa-2x mb-3"></i>
                                     <p>Пользователи не найдены</p>

@@ -56,23 +56,42 @@ public class AdminUserController {
 
     @GetMapping("/new")
     public String showCreateForm(Model model) {
-        model.addAttribute("user", new User());
+        User user = new User();
+        user.setEnabled(true); // По умолчанию активирован
+        user.setRole("ROLE_USER"); // Роль по умолчанию
+
+        model.addAttribute("user", user);
         model.addAttribute("isEdit", false);
         return "admin/users/form";
     }
 
     @PostMapping
     public String saveUser(@ModelAttribute User user,
+                           @RequestParam(value = "isEdit", required = false) boolean isEdit,
                            RedirectAttributes redirectAttributes) {
         try {
-            userService.saveUser(user);
-            redirectAttributes.addFlashAttribute("success",
-                    "Пользователь " + user.getUsername() + " успешно сохранен!");
+            if (!isEdit) {
+                // Создание нового пользователя
+                userService.registerUser(user);
+                redirectAttributes.addFlashAttribute("success",
+                        "Пользователь " + user.getUsername() + " успешно создан!");
+            } else {
+                // Редактирование существующего пользователя
+                userService.updateUserWithRole(user);
+                redirectAttributes.addFlashAttribute("success",
+                        "Пользователь " + user.getUsername() + " успешно обновлен!");
+            }
             return "redirect:/admin/users";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error",
                     "Ошибка при сохранении пользователя: " + e.getMessage());
-            return "redirect:/admin/users/new";
+            redirectAttributes.addFlashAttribute("user", user);
+
+            if (isEdit) {
+                return "redirect:/admin/users/" + user.getId() + "/edit";
+            } else {
+                return "redirect:/admin/users/new";
+            }
         }
     }
 
@@ -107,8 +126,7 @@ public class AdminUserController {
         if (userOptional.isPresent()) {
             User user = userOptional.get();
             user.setEnabled(!user.isEnabled());
-            // Сохраняем через репозиторий напрямую
-            userService.saveUser(user);
+            userService.updateUser(user);
 
             String status = user.isEnabled() ? "активирован" : "деактивирован";
             redirectAttributes.addFlashAttribute("success",
@@ -125,7 +143,7 @@ public class AdminUserController {
         if (userOptional.isPresent()) {
             User user = userOptional.get();
             user.setRole("ROLE_ADMIN");
-            userService.saveUser(user);
+            userService.updateUser(user);
 
             redirectAttributes.addFlashAttribute("success",
                     "Пользователь " + user.getUsername() + " теперь администратор");
@@ -141,7 +159,7 @@ public class AdminUserController {
         if (userOptional.isPresent()) {
             User user = userOptional.get();
             user.setRole("ROLE_USER");
-            userService.saveUser(user);
+            userService.updateUser(user);
 
             redirectAttributes.addFlashAttribute("success",
                     "Пользователь " + user.getUsername() + " теперь обычный пользователь");
