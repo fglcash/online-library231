@@ -40,35 +40,84 @@ public class UserService implements UserDetailsService {
     }
 
     public User registerUser(User user) {
+        // Проверка уникальности username
         if (userRepository.existsByUsername(user.getUsername())) {
-            throw new RuntimeException("Имя пользователя уже занято");
+            throw new RuntimeException("Имя пользователя '" + user.getUsername() + "' уже занято");
         }
 
+        // Проверка уникальности email
         if (user.getEmail() != null && userRepository.existsByEmail(user.getEmail())) {
-            throw new RuntimeException("Email уже зарегистрирован");
+            throw new RuntimeException("Email '" + user.getEmail() + "' уже зарегистрирован");
         }
 
+        // Проверка уникальности телефона
         if (user.getPhone() != null && !user.getPhone().trim().isEmpty() &&
                 userRepository.existsByPhone(user.getPhone())) {
-            throw new RuntimeException("Телефон уже зарегистрирован");
+            throw new RuntimeException("Телефон '" + user.getPhone() + "' уже зарегистрирован");
         }
 
+        // Проверка пароля для нового пользователя
+        if (user.getPassword() == null || user.getPassword().trim().isEmpty()) {
+            throw new RuntimeException("Пароль обязателен для нового пользователя");
+        }
+
+        if (user.getPassword().length() < 6) {
+            throw new RuntimeException("Пароль должен содержать минимум 6 символов");
+        }
+
+        // Шифрование пароля
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
+        // Установка роли по умолчанию, если не указана
         if (user.getRole() == null) {
             user.setRole("ROLE_USER");
         }
 
+        // Установка даты создания
+        user.setCreatedAt(LocalDateTime.now());
         user.setEnabled(true);
 
         return userRepository.save(user);
     }
 
-    // Новый метод для сохранения пользователя (без валидации регистрации)
-    public User saveUser(User user) {
-        return userRepository.save(user);
+    // Метод для обновления пользователя с изменением роли и пароля
+    public User updateUserWithRole(User user) {
+        User existingUser = userRepository.findById(user.getId())
+                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+
+        // Проверка уникальности email (исключая текущего пользователя)
+        if (user.getEmail() != null && !user.getEmail().equals(existingUser.getEmail()) &&
+                userRepository.existsByEmail(user.getEmail())) {
+            throw new RuntimeException("Email '" + user.getEmail() + "' уже зарегистрирован");
+        }
+
+        // Проверка уникальности телефона (исключая текущего пользователя)
+        if (user.getPhone() != null && !user.getPhone().trim().isEmpty() &&
+                !user.getPhone().equals(existingUser.getPhone()) &&
+                userRepository.existsByPhone(user.getPhone())) {
+            throw new RuntimeException("Телефон '" + user.getPhone() + "' уже зарегистрирован");
+        }
+
+        // Обновление полей
+        existingUser.setFirstName(user.getFirstName());
+        existingUser.setLastName(user.getLastName());
+        existingUser.setEmail(user.getEmail());
+        existingUser.setPhone(user.getPhone());
+        existingUser.setRole(user.getRole());
+        existingUser.setEnabled(user.isEnabled());
+
+        // Обновление пароля, если он указан
+        if (user.getPassword() != null && !user.getPassword().trim().isEmpty()) {
+            if (user.getPassword().length() < 6) {
+                throw new RuntimeException("Пароль должен содержать минимум 6 символов");
+            }
+            existingUser.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
+
+        return userRepository.save(existingUser);
     }
 
+    // Простой метод для обновления базовой информации
     public User updateUser(User user) {
         User existingUser = userRepository.findById(user.getId())
                 .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
@@ -77,6 +126,7 @@ public class UserService implements UserDetailsService {
         existingUser.setLastName(user.getLastName());
         existingUser.setEmail(user.getEmail());
         existingUser.setPhone(user.getPhone());
+        existingUser.setEnabled(user.isEnabled());
 
         return userRepository.save(existingUser);
     }
@@ -129,7 +179,7 @@ public class UserService implements UserDetailsService {
         return userRepository.findByRole(role);
     }
 
-    // Новый метод для поиска пользователей
+    // Метод для поиска пользователей
     public List<User> findUsersBySearch(String search) {
         List<User> allUsers = userRepository.findAll();
         return allUsers.stream()

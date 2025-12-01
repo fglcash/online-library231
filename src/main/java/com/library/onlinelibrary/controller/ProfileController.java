@@ -58,7 +58,7 @@ public class ProfileController {
                 user.setEmail(updatedUser.getEmail());
                 user.setPhone(updatedUser.getPhone());
 
-                userService.saveUser(user);
+                userService.updateUser(user);
                 redirectAttributes.addFlashAttribute("success", "Профиль успешно обновлен");
             }
         } catch (Exception e) {
