@@ -1,164 +1,105 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title th:text="${genre.name} + ' - Онлайн Библиотека'">Жанр - Онлайн Библиотека</title>
-  <th:block th:replace="~{base :: head}"></th:block>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${genre.name} + ' - Онлайн Библиотека'">Жанр - Онлайн Библиотека</title>
+    <th:block th:replace="~{base :: head}"></th:block>
 </head>
 <body>
 <div th:replace="~{base :: nav}"></div>
 
 <div class="container mt-4">
-  <!-- Breadcrumb -->
-  <nav aria-label="breadcrumb" class="mb-4">
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
-      <li class="breadcrumb-item"><a th:href="@{/genres}">Жанры</a></li>
-      <li class="breadcrumb-item active" th:text="${genre.name}"></li>
-    </ol>
-  </nav>
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/genres}">Жанры</a></li>
+            <li class="breadcrumb-item active" th:text="${genre.name}"></li>
+        </ol>
+    </nav>
 
-  <div class="row">
-    <!-- Genre Info -->
-    <div class="col-md-4 mb-4">
-      <div class="card">
-        <div class="card-body text-center">
-          <i class="fas fa-tag fa-4x text-primary mb-3"></i>
-          <h3 th:text="${genre.name}"></h3>
-          <p class="text-muted" th:text="${genre.books.size()} + ' книг в библиотеке'"></p>
-        </div>
-      </div>
-    </div>
+    <div class="row">
+        <!-- Информация о жанре -->
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body text-center">
+                    <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                         style="width: 100px; height: 100px; font-size: 2.5rem;">
+                        <i class="fas fa-tag"></i>
+                    </div>
+                    <h3 th:text="${genre.name}"></h3>
 
-    <!-- Genre Details -->
-    <div class="col-md-8">
-      <div class="card">
-        <div class="card-header">
-          <h5 class="mb-0">Описание жанра</h5>
-        </div>
-        <div class="card-body">
-          <p class="card-text" th:text="${genre.description} ?: 'Описание жанра скоро появится.'"></p>
-        </div>
-      </div>
+                    <div class="mb-3">
+                        <span class="badge bg-primary fs-6" th:text="${genre.books.size()} + ' книг'"></span>
+                    </div>
 
-      <!-- Books in this genre -->
-      <div class="card mt-4">
-        <div class="card-header">
-          <h5 class="mb-0">Книги в этом жанре</h5>
+                    <a th:href="@{'/books?genre=' + ${genre.id}}"
+                       class="btn btn-primary btn-sm">
+                        <i class="fas fa-book-open"></i> Все книги жанра
+                    </a>
+                </div>
+            </div>
         </div>
-        <div class="card-body">
-          <div th:if="${not genre.books.empty}" class="row">
-            <div th:each="book : ${genre.books}" class="col-md-6 mb-3">
-              <div class="card h-100">
+
+        <!-- Описание и книги -->
+        <div class="col-md-8">
+            <!-- Описание -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Описание жанра
+                    </h5>
+                </div>
                 <div class="card-body">
-                  <h6 th:text="${book.title}"></h6>
-                  <p class="text-muted small" th:text="${book.author.name}"></p>
-                  <p class="text-muted small" th:text="${book.publicationYear}"></p>
-                  <a th:href="@{/books/{id}(id=${book.id})}" class="btn btn-sm btn-outline-primary">
-                    Читать
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div th:if="${genre.books.empty}" class="text-center py-4">
-            <p class="text-muted">В этом жанре пока нет книг</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div th:replace="~{base :: footer}"></div>
-<html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{base :: layout(~{::content}, ${genre.name})}">
-<body>
-<content>
-    <div class="container">
-        <div class="row">
-            <!-- Информация о жанре -->
-            <div class="col-md-4">
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body text-center">
-                        <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
-                             style="width: 100px; height: 100px; font-size: 2.5rem;">
-                            <i class="fas fa-tag"></i>
-                        </div>
-                        <h3 th:text="${genre.name}"></h3>
-
-                        <div class="mb-3">
-                            <span class="badge bg-primary fs-6" th:text="${genre.books.size()} + ' книг'"></span>
-                        </div>
-
-                        <a th:href="@{/books/genre/{id}(id=${genre.id})}"
-                           class="btn btn-primary btn-sm">
-                            <i class="fas fa-book-open"></i> Все книги жанра
-                        </a>
-                    </div>
+                    <p th:if="${genre.description}" th:text="${genre.description}" class="card-text"></p>
+                    <p th:unless="${genre.description}" class="card-text text-muted">
+                        Описание жанра пока не добавлено.
+                    </p>
                 </div>
             </div>
 
-            <!-- Описание и книги -->
-            <div class="col-md-8">
-                <!-- Описание -->
-                <div class="card shadow-sm mb-4">
-                    <div class="card-header">
-                        <h5 class="mb-0">
-                            <i class="fas fa-info-circle"></i> Описание жанра
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        <p th:if="${genre.description}" th:text="${genre.description}" class="card-text"></p>
-                        <p th:unless="${genre.description}" class="card-text text-muted">
-                            Описание жанра пока не добавлено.
-                        </p>
-                    </div>
+            <!-- Книги жанра -->
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-book"></i> Книги жанра
+                    </h5>
+                    <span class="badge bg-primary" th:text="${genre.books.size()}"></span>
                 </div>
-
-                <!-- Книги жанра -->
-                <div class="card shadow-sm">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">
-                            <i class="fas fa-book"></i> Книги жанра
-                        </h5>
-                        <span class="badge bg-primary" th:text="${genre.books.size()}"></span>
+                <div class="card-body">
+                    <div th:if="${genre.books.empty}" class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> В этом жанре пока нет книг.
                     </div>
-                    <div class="card-body">
-                        <div th:if="${genre.books.empty}" class="alert alert-info">
-                            <i class="fas fa-info-circle"></i> В этом жанре пока нет книг.
-                        </div>
 
-                        <div th:unless="${genre.books.empty}" class="row">
-                            <div th:each="book : ${genre.books}" class="col-lg-6 mb-3">
-                                <div class="card h-100">
-                                    <div class="row g-0">
-                                        <div class="col-4">
-                                            <img th:src="@{${book.coverImagePath}}"
-                                                 th:alt="${book.title}"
-                                                 class="img-fluid rounded-start"
-                                                 style="height: 120px; object-fit: cover; width: 100%;">
-                                        </div>
-                                        <div class="col-8">
-                                            <div class="card-body">
-                                                <h6 class="card-title" th:text="${book.title}"></h6>
-                                                <p class="card-text small text-muted mb-1">
-                                                    <i class="fas fa-user"></i> <span th:text="${book.author.name}"></span>
-                                                </p>
-                                                <p class="card-text small text-muted mb-2">
-                                                    <i class="fas fa-calendar"></i> <span th:text="${book.publicationYear}"></span>
-                                                </p>
-                                                <div class="d-flex justify-content-between align-items-center">
-                                                        <span class="badge"
-                                                              th:class="${book.available} ? 'bg-success' : 'bg-secondary'"
-                                                              th:text="${book.available} ? 'Доступна' : 'Выдана'">
-                                                        </span>
-                                                    <a th:href="@{/books/{id}(id=${book.id})}"
-                                                       class="btn btn-outline-primary btn-sm">
-                                                        Подробнее
-                                                    </a>
-                                                </div>
+                    <div th:unless="${genre.books.empty}" class="row">
+                        <div th:each="book : ${genre.books}" class="col-lg-6 mb-3">
+                            <div class="card h-100">
+                                <div class="row g-0">
+                                    <div class="col-4">
+                                        <img th:src="${book.coverImagePath}"
+                                             th:alt="${book.title}"
+                                             class="img-fluid rounded-start"
+                                             style="height: 120px; object-fit: cover; width: 100%;">
+                                    </div>
+                                    <div class="col-8">
+                                        <div class="card-body">
+                                            <h6 class="card-title" th:text="${book.title}"></h6>
+                                            <p class="card-text small text-muted mb-1">
+                                                <i class="fas fa-user"></i> <span th:text="${book.author.name}"></span>
+                                            </p>
+                                            <p class="card-text small text-muted mb-2">
+                                                <i class="fas fa-calendar"></i> <span th:text="${book.publicationYear}"></span>
+                                            </p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="badge"
+                                                      th:class="${book.available} ? 'bg-success' : 'bg-secondary'"
+                                                      th:text="${book.available} ? 'Доступна' : 'Выдана'">
+                                                </span>
+                                                <a th:href="@{/books/{id}(id=${book.id})}"
+                                                   class="btn btn-outline-primary btn-sm">
+                                                    Подробнее
+                                                </a>
                                             </div>
                                         </div>
                                     </div>
@@ -169,21 +110,23 @@
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Навигация -->
-        <div class="row mt-4">
-            <div class="col-12">
-                <div class="d-flex justify-content-between">
-                    <a th:href="@{/genres}" class="btn btn-outline-secondary">
-                        <i class="fas fa-arrow-left"></i> Назад к жанрам
-                    </a>
-                    <a th:href="@{/books}" class="btn btn-outline-primary">
-                        <i class="fas fa-book"></i> Все книги
-                    </a>
-                </div>
+    <!-- Навигация -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between">
+                <a th:href="@{/genres}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Назад к жанрам
+                </a>
+                <a th:href="@{/books}" class="btn btn-outline-primary">
+                    <i class="fas fa-book"></i> Все книги
+                </a>
             </div>
         </div>
     </div>
-</content>
+</div>
+
+<div th:replace="~{base :: footer}"></div>
 </body>
 </html>
