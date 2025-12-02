@@ -76,10 +76,10 @@ public class AdminBookController {
     }
 
     @GetMapping("/{id}/edit")
-    public String editBook(@PathVariable Long id, Model model) {
+    public String editBook(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
         Optional<Book> bookOptional = bookRepository.findById(id);
         if (bookOptional.isEmpty()) {
-            model.addAttribute("error", "Книга не найдена");
+            redirectAttributes.addFlashAttribute("error", "Книга не найдена");
             return "redirect:/admin/books";
         }
 
@@ -88,6 +88,43 @@ public class AdminBookController {
         model.addAttribute("genres", genreRepository.findAll());
         model.addAttribute("isEdit", true);
         return "admin/books/form";
+    }
+
+    @PostMapping("/{id}")
+    public String updateBook(@PathVariable Long id,
+                             @ModelAttribute Book book,
+                             RedirectAttributes redirectAttributes) {
+        try {
+            // Получаем существующую книгу из базы
+            Book existingBook = bookRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Книга не найдена"));
+
+            // Обновляем поля
+            existingBook.setTitle(book.getTitle());
+            existingBook.setDescription(book.getDescription());
+            existingBook.setIsbn(book.getIsbn());
+            existingBook.setPublicationYear(book.getPublicationYear());
+            existingBook.setPublisher(book.getPublisher());
+            existingBook.setPages(book.getPages());
+            existingBook.setLanguage(book.getLanguage());
+            existingBook.setCoverImage(book.getCoverImage());
+            existingBook.setAvailable(book.isAvailable());
+
+            // Обновляем автора и жанр
+            if (book.getAuthor() != null) {
+                existingBook.setAuthor(book.getAuthor());
+            }
+            if (book.getGenre() != null) {
+                existingBook.setGenre(book.getGenre());
+            }
+
+            bookRepository.save(existingBook);
+            redirectAttributes.addFlashAttribute("success", "Книга успешно обновлена!");
+            return "redirect:/admin/books";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Ошибка при обновлении книги: " + e.getMessage());
+            return "redirect:/admin/books/" + id + "/edit";
+        }
     }
 
     @GetMapping("/{id}/delete")
@@ -99,6 +136,18 @@ public class AdminBookController {
             redirectAttributes.addFlashAttribute("error", "Ошибка при удалении книги: " + e.getMessage());
         }
         return "redirect:/admin/books";
+    }
+
+    @GetMapping("/{id}")
+    public String viewBook(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        Optional<Book> bookOptional = bookRepository.findById(id);
+        if (bookOptional.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "Книга не найдена");
+            return "redirect:/admin/books";
+        }
+
+        model.addAttribute("book", bookOptional.get());
+        return "admin/books/details";
     }
 
     @GetMapping("/{id}/toggle-availability")

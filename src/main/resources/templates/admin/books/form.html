@@ -8,10 +8,12 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
-    <div class="col-md-10">
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-10 mx-auto">
       <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 th:text="${isEdit} ? 'Редактирование книги' : 'Добавление книги'"></h1>
-        <a href="/admin/books" class="btn btn-secondary">
+        <a th:href="@{/admin/books}" class="btn btn-secondary">
           <i class="fas fa-arrow-left"></i> Назад к списку
         </a>
       </div>
@@ -84,14 +86,14 @@
                 <div class="mb-3">
                   <label for="language" class="form-label">Язык</label>
                   <input type="text" class="form-control" id="language"
-                         th:field="*{language}" value="Русский">
+                         th:field="*{language}">
                 </div>
               </div>
 
               <div class="col-md-4">
                 <div class="mb-3">
                   <label for="author" class="form-label">Автор *</label>
-                  <select class="form-select" id="author" th:field="*{author}" required>
+                  <select class="form-select" id="author" th:field="*{author.id}" required>
                     <option value="">Выберите автора</option>
                     <option th:each="author : ${authors}"
                             th:value="${author.id}"
@@ -103,7 +105,7 @@
 
                 <div class="mb-3">
                   <label for="genre" class="form-label">Жанр *</label>
-                  <select class="form-select" id="genre" th:field="*{genre}" required>
+                  <select class="form-select" id="genre" th:field="*{genre.id}" required>
                     <option value="">Выберите жанр</option>
                     <option th:each="genre : ${genres}"
                             th:value="${genre.id}"
@@ -133,7 +135,7 @@
                 <i class="fas fa-save"></i>
                 <span th:text="${isEdit} ? 'Обновить книгу' : 'Создать книгу'"></span>
               </button>
-              <a href="/admin/books" class="btn btn-secondary">Отмена</a>
+              <a th:href="@{/admin/books}" class="btn btn-secondary">Отмена</a>
             </div>
           </form>
         </div>
